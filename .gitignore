@@ -1,0 +1,35 @@
+# Local planning history with personal context; not published
+archive/
+
+# Real plan, records and photos never enter the repository
+data/private/
+*.private.json
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# Infrastructure
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+
+# OS and editors
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,2846 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Bite Lens, v0.2 reference contract (superseded at M0)",
+    "version": "0.2.0",
+    "description": "Diseño de referencia no desplegado. Código de servidor genera el contrato completo. Endpoints de transporte bajo /api/v1; configuración de recognizer no viene del cliente. Métodos para setup/media/edición/catálogo se detallan en docs04. No usar como afirmación de API implementada."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "sessionCookie": []
+    }
+  ],
+  "paths": {
+    "/equivalences": {
+      "post": {
+        "operationId": "post_equivalences",
+        "summary": "Crear equivalencia editable y versionada",
+        "responses": {
+          "201": {
+            "description": "Resultado de la operación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF rechazado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no accesible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Cuota de análisis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Deduplicación de mutación online; sync conserva operation_id durable por cuenta."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EquivalenceInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/meals": {
+      "post": {
+        "operationId": "post_meals",
+        "summary": "Crear borrador online o desde operación offline",
+        "responses": {
+          "201": {
+            "description": "Resultado de la operación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF rechazado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no accesible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Cuota de análisis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Deduplicación de mutación online; sync conserva operation_id durable por cuenta."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealDraftInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/meals/{meal_id}/confirm": {
+      "post": {
+        "operationId": "post_meals_meal_id_confirm",
+        "summary": "Confirmar consumo revisado; preguntas pendientes impiden puntaje",
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF rechazado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no accesible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Cuota de análisis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "meal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Deduplicación de mutación online; sync conserva operation_id durable por cuenta."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealConfirmInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/meals/{meal_id}/preview": {
+      "post": {
+        "operationId": "post_meals_meal_id_preview",
+        "summary": "Simular plato servido sin registrar consumo",
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdherenceResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF rechazado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no accesible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Cuota de análisis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "meal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Deduplicación de mutación online; sync conserva operation_id durable por cuenta."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealConfirmInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/meals/{meal_id}/answers": {
+      "post": {
+        "operationId": "post_meals_meal_id_answers",
+        "summary": "Registrar respuesta y resolución explícita de una duda",
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF rechazado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no accesible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Cuota de análisis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "meal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Deduplicación de mutación online; sync conserva operation_id durable por cuenta."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionAnswerInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/meals/{meal_id}/analyses": {
+      "post": {
+        "operationId": "post_meals_meal_id_analyses",
+        "summary": "Iniciar reconocimiento con configuración del servidor",
+        "responses": {
+          "202": {
+            "description": "Resultado de la operación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF rechazado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no accesible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Cuota de análisis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "meal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Deduplicación de mutación online; sync conserva operation_id durable por cuenta."
+          }
+        ]
+      }
+    },
+    "/analyses/{job_id}": {
+      "get": {
+        "operationId": "get_analyses_job_id",
+        "summary": "Consultar propuesta, preguntas y evidencia",
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecognitionProposal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF rechazado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no accesible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Cuota de análisis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/days/{date}/variant": {
+      "put": {
+        "operationId": "put_days_date_variant",
+        "summary": "Cambiar variante explícitamente y reevaluar solo con confirmación",
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DayResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF rechazado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no accesible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Cuota de análisis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "date",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DayVariantInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/days/{date}": {
+      "get": {
+        "operationId": "get_days_date",
+        "summary": "Bloques del día con cobertura y pendientes separados",
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DayResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF rechazado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no accesible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Cuota de análisis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "date",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ]
+      }
+    },
+    "/weeks/{start_date}": {
+      "get": {
+        "operationId": "get_weeks_start_date",
+        "summary": "Semana y patrones descriptivos",
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeekResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF rechazado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no accesible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Cuota de análisis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "start_date",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ]
+      }
+    },
+    "/sync/push": {
+      "post": {
+        "operationId": "post_sync_push",
+        "summary": "Aplicar lote idempotente por operation_id durable",
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncPushResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF rechazado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no accesible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Cuota de análisis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncPushInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sync/pull": {
+      "get": {
+        "operationId": "get_sync_pull",
+        "summary": "Cambios paginados y tombstones por cuenta",
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncPullResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF rechazado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no accesible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Cuota de análisis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/reminders": {
+      "put": {
+        "operationId": "put_reminders",
+        "summary": "Configurar push adaptativo y quiet hours",
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF rechazado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no accesible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Cuota de análisis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReminderInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/account": {
+      "delete": {
+        "operationId": "delete_account",
+        "summary": "Revocar cuenta y comenzar borrado con tombstones",
+        "responses": {
+          "202": {
+            "description": "Resultado de la operación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF rechazado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no accesible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Cuota de análisis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/reports/weekly/{start_date}": {
+      "get": {
+        "operationId": "get_private_weekly_report",
+        "summary": "Vista privada imprimible; no concede acceso al profesional",
+        "parameters": [
+          {
+            "name": "start_date",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "HTML privado con estilo de impresión y coverage",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida"
+          },
+          "404": {
+            "description": "Reporte no accesible"
+          }
+        }
+      }
+    },
+    "/plans/{plan_id}/versions": {
+      "post": {
+        "operationId": "post_plans_plan_id_versions",
+        "summary": "Activar plan por bloques con variantes y vigencia",
+        "responses": {
+          "201": {
+            "description": "Resultado de la operación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF rechazado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no accesible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Cuota de análisis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Deduplicación de mutación online; sync conserva operation_id durable por cuenta."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanVersionInput"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-bitelens_session"
+      }
+    },
+    "schemas": {
+      "BlockCode": {
+        "type": "string",
+        "enum": [
+          "PT",
+          "CHO",
+          "VEG_A",
+          "VEG_B",
+          "GRASA",
+          "FRUTA"
+        ]
+      },
+      "BlockVector": {
+        "type": "object",
+        "properties": {
+          "PT": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "CHO": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "VEG_A": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "VEG_B": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "GRASA": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "FRUTA": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "required": [
+          "PT",
+          "CHO",
+          "VEG_A",
+          "VEG_B",
+          "GRASA",
+          "FRUTA"
+        ],
+        "additionalProperties": false
+      },
+      "BlockTarget": {
+        "type": "object",
+        "properties": {
+          "minimum": {
+            "type": "number",
+            "minimum": 0
+          },
+          "maximum": {
+            "type": "number",
+            "minimum": 0
+          },
+          "weight": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "minimum",
+          "maximum"
+        ],
+        "additionalProperties": false
+      },
+      "Targets": {
+        "type": "object",
+        "properties": {
+          "PT": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BlockTarget"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "CHO": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BlockTarget"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "VEG_A": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BlockTarget"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "VEG_B": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BlockTarget"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "GRASA": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BlockTarget"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "FRUTA": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BlockTarget"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "PT",
+          "CHO",
+          "VEG_A",
+          "VEG_B",
+          "GRASA",
+          "FRUTA"
+        ],
+        "additionalProperties": false
+      },
+      "Quantity": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "g",
+              "ml",
+              "unit",
+              "household"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "value",
+          "unit"
+        ],
+        "additionalProperties": false
+      },
+      "EquivalenceInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "base_revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "preparation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reference_quantity": {
+            "$ref": "#/components/schemas/Quantity"
+          },
+          "blocks": {
+            "$ref": "#/components/schemas/BlockVector"
+          },
+          "scaling": {
+            "type": "string",
+            "enum": [
+              "linear",
+              "discrete"
+            ]
+          },
+          "source_type": {
+            "type": "string",
+            "enum": [
+              "professional",
+              "user_defined"
+            ]
+          },
+          "source_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "compound_method": {
+            "type": "string",
+            "enum": [
+              "not_compound",
+              "direct_equivalence",
+              "recipe_ingredients"
+            ]
+          },
+          "allergen_status": {
+            "type": "string",
+            "enum": [
+              "reviewed",
+              "unknown"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "base_revision",
+          "name",
+          "preparation",
+          "reference_quantity",
+          "blocks",
+          "scaling",
+          "source_type",
+          "compound_method",
+          "allergen_status"
+        ],
+        "additionalProperties": false
+      },
+      "MealSlot": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "local_time": {
+            "type": "string",
+            "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "reminder_grace_minutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 180
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "local_time",
+          "required"
+        ],
+        "additionalProperties": false
+      },
+      "Variant": {
+        "type": "object",
+        "properties": {
+          "targets_by_slot": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Targets"
+            }
+          }
+        },
+        "required": [
+          "targets_by_slot"
+        ],
+        "additionalProperties": false
+      },
+      "PlanVersionInput": {
+        "type": "object",
+        "properties": {
+          "plan_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "base_revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "effective_from": {
+            "type": "string",
+            "format": "date"
+          },
+          "timezone": {
+            "type": "string",
+            "minLength": 1
+          },
+          "equivalence_bundle_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_type": {
+            "type": "string",
+            "enum": [
+              "professional",
+              "self_defined"
+            ]
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "training_weekdays": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
+            },
+            "uniqueItems": true
+          },
+          "meal_slots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MealSlot"
+            },
+            "minItems": 1
+          },
+          "variants": {
+            "type": "object",
+            "properties": {
+              "training": {
+                "$ref": "#/components/schemas/Variant"
+              },
+              "rest": {
+                "$ref": "#/components/schemas/Variant"
+              }
+            },
+            "required": [
+              "training",
+              "rest"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "plan_id",
+          "base_revision",
+          "effective_from",
+          "timezone",
+          "equivalence_bundle_version",
+          "source_type",
+          "training_weekdays",
+          "meal_slots",
+          "variants"
+        ],
+        "additionalProperties": false
+      },
+      "QuestionResolution": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "answer",
+              "manual_blocks",
+              "verified_recipe"
+            ]
+          },
+          "covered_blocks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlockCode"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "meal_revision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "kind",
+          "covered_blocks",
+          "meal_revision"
+        ],
+        "additionalProperties": false
+      },
+      "Question": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "OIL_UNKNOWN",
+              "DEPTH_UNKNOWN",
+              "HIDDEN_INGREDIENTS",
+              "PREPARATION_UNKNOWN",
+              "PORTION_UNKNOWN",
+              "CONSUMED_AMOUNT"
+            ]
+          },
+          "affected_blocks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlockCode"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "blocking": {
+            "type": "boolean"
+          },
+          "answer_state": {
+            "type": "string",
+            "enum": [
+              "unanswered",
+              "answered",
+              "unknown",
+              "skipped"
+            ]
+          },
+          "answer_text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "resolution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuestionResolution"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "affected_blocks",
+          "blocking",
+          "answer_state",
+          "answer_text",
+          "resolution"
+        ],
+        "additionalProperties": false
+      },
+      "QuestionAnswerInput": {
+        "type": "object",
+        "properties": {
+          "question_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "answer_state": {
+            "type": "string",
+            "enum": [
+              "answered",
+              "unknown",
+              "skipped"
+            ]
+          },
+          "answer_text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "resolution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuestionResolution"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "base_revision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "question_id",
+          "answer_state",
+          "answer_text",
+          "resolution",
+          "base_revision"
+        ],
+        "additionalProperties": false
+      },
+      "SnapshotRef": {
+        "type": "object",
+        "properties": {
+          "plan_version_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "equivalence_bundle_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rules_version": {
+            "type": "string",
+            "const": "blocks-v1"
+          },
+          "day_type": {
+            "type": "string",
+            "enum": [
+              "training",
+              "rest"
+            ]
+          }
+        },
+        "required": [
+          "plan_version_id",
+          "equivalence_bundle_version",
+          "rules_version",
+          "day_type"
+        ],
+        "additionalProperties": false
+      },
+      "MealDraftInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "consumed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "consumed_timezone": {
+            "type": "string",
+            "minLength": 1
+          },
+          "meal_slot_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "before_eating",
+              "consumed"
+            ]
+          },
+          "input_type": {
+            "type": "string",
+            "enum": [
+              "photo",
+              "manual_blocks",
+              "text",
+              "repeat"
+            ]
+          },
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/SnapshotRef"
+          }
+        },
+        "required": [
+          "id",
+          "consumed_at",
+          "consumed_timezone",
+          "meal_slot_id",
+          "mode",
+          "input_type",
+          "snapshot"
+        ],
+        "additionalProperties": false
+      },
+      "MealConfirmInput": {
+        "type": "object",
+        "properties": {
+          "base_revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "consumed_blocks": {
+            "$ref": "#/components/schemas/BlockVector"
+          },
+          "data_source": {
+            "type": "string",
+            "enum": [
+              "manual_blocks",
+              "equivalence",
+              "photo_corrected",
+              "text_corrected",
+              "repeat_corrected"
+            ]
+          },
+          "evidence": {
+            "type": "string",
+            "enum": [
+              "measured_reference",
+              "professional_equivalence",
+              "user_estimate",
+              "model_estimate_reviewed"
+            ]
+          },
+          "resolved_questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionAnswerInput"
+            }
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/SnapshotRef"
+          }
+        },
+        "required": [
+          "base_revision",
+          "consumed_blocks",
+          "data_source",
+          "evidence",
+          "resolved_questions",
+          "snapshot"
+        ],
+        "additionalProperties": false
+      },
+      "AdherenceResult": {
+        "type": "object",
+        "properties": {
+          "score": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "unconfirmed",
+              "missing_blocks",
+              "unresolved_questions",
+              "no_targets",
+              "preview",
+              null
+            ]
+          },
+          "targets": {
+            "$ref": "#/components/schemas/Targets"
+          },
+          "observed": {
+            "$ref": "#/components/schemas/BlockVector"
+          },
+          "components": {
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "deficits": {
+            "$ref": "#/components/schemas/BlockVector"
+          },
+          "excesses": {
+            "$ref": "#/components/schemas/BlockVector"
+          },
+          "rules_version": {
+            "type": "string",
+            "const": "blocks-v1"
+          },
+          "estimated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "score",
+          "reason",
+          "targets",
+          "observed",
+          "components",
+          "deficits",
+          "excesses",
+          "rules_version",
+          "estimated"
+        ],
+        "additionalProperties": false
+      },
+      "RecognitionProposal": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "meal_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "base_revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "needs_information",
+              "needs_review",
+              "failed",
+              "stale",
+              "cancelled"
+            ]
+          },
+          "proposed_blocks": {
+            "$ref": "#/components/schemas/BlockVector"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Question"
+            }
+          },
+          "evidence_state": {
+            "type": "string",
+            "enum": [
+              "requires_information",
+              "proposed_for_review",
+              "calibrated"
+            ]
+          },
+          "implementation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "config_version": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "job_id",
+          "meal_id",
+          "base_revision",
+          "state",
+          "proposed_blocks",
+          "questions",
+          "evidence_state",
+          "implementation",
+          "config_version"
+        ],
+        "additionalProperties": false
+      },
+      "SyncOperation": {
+        "type": "object",
+        "properties": {
+          "operation_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "device_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entity_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "operation_type": {
+            "type": "string",
+            "enum": [
+              "create_meal",
+              "confirm_meal",
+              "update_meal",
+              "delete_meal",
+              "answer_question",
+              "set_day_variant"
+            ]
+          },
+          "base_revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "uniqueItems": true
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "payload": {
+            "type": "object"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/SnapshotRef"
+          }
+        },
+        "required": [
+          "operation_id",
+          "device_id",
+          "entity_id",
+          "operation_type",
+          "base_revision",
+          "depends_on",
+          "occurred_at",
+          "payload",
+          "snapshot"
+        ],
+        "additionalProperties": false
+      },
+      "SyncPushInput": {
+        "type": "object",
+        "properties": {
+          "operations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SyncOperation"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "operations"
+        ],
+        "additionalProperties": false
+      },
+      "SyncResult": {
+        "type": "object",
+        "properties": {
+          "operation_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "acked",
+              "conflict",
+              "blocked",
+              "rejected"
+            ]
+          },
+          "server_revision": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "error_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "conflict": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "operation_id",
+          "status",
+          "server_revision",
+          "error_code",
+          "conflict"
+        ],
+        "additionalProperties": false
+      },
+      "SyncPushResult": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SyncResult"
+            }
+          },
+          "cursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "results",
+          "cursor"
+        ],
+        "additionalProperties": false
+      },
+      "SyncPullResult": {
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "has_more": {
+            "type": "boolean"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "tombstones": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "entity_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "entity_type": {
+                  "type": "string"
+                },
+                "server_revision": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "entity_id",
+                "entity_type",
+                "server_revision"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "cursor",
+          "has_more",
+          "changes",
+          "tombstones"
+        ],
+        "additionalProperties": false
+      },
+      "DayVariantInput": {
+        "type": "object",
+        "properties": {
+          "day_type": {
+            "type": "string",
+            "enum": [
+              "training",
+              "rest"
+            ]
+          },
+          "base_revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "confirm_reassessment": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "day_type",
+          "base_revision",
+          "confirm_reassessment"
+        ],
+        "additionalProperties": false
+      },
+      "ReminderInput": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "grace_minutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 180
+          },
+          "ttl_minutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 180
+          },
+          "quiet_start": {
+            "type": "string"
+          },
+          "quiet_end": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "enabled",
+          "timezone",
+          "grace_minutes",
+          "ttl_minutes",
+          "quiet_start",
+          "quiet_end"
+        ],
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "fields": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "request_id"
+        ],
+        "additionalProperties": false
+      },
+      "ResourceResult": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "JobResult": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "type": "string"
+          },
+          "status_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "state",
+          "status_url"
+        ],
+        "additionalProperties": false
+      },
+      "MealResult": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "confirmed",
+              "deleted"
+            ]
+          },
+          "adherence": {
+            "$ref": "#/components/schemas/AdherenceResult"
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "state",
+          "adherence"
+        ],
+        "additionalProperties": false
+      },
+      "DayResult": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "day_type": {
+            "type": "string",
+            "enum": [
+              "training",
+              "rest"
+            ]
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "known_deficits": {
+            "$ref": "#/components/schemas/BlockVector"
+          },
+          "known_excesses": {
+            "$ref": "#/components/schemas/BlockVector"
+          },
+          "pending_targets": {
+            "$ref": "#/components/schemas/BlockVector"
+          },
+          "incomplete_categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlockCode"
+            }
+          },
+          "meals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MealResult"
+            }
+          }
+        },
+        "required": [
+          "date",
+          "day_type",
+          "complete",
+          "known_deficits",
+          "known_excesses",
+          "pending_targets",
+          "incomplete_categories",
+          "meals"
+        ],
+        "additionalProperties": false
+      },
+      "WeekResult": {
+        "type": "object",
+        "properties": {
+          "start_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayResult"
+            },
+            "minItems": 7,
+            "maxItems": 7
+          },
+          "patterns": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "start_date",
+          "days",
+          "patterns"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "x-domain-invariants": [
+    "minimum <= maximum para cada target",
+    "Objetivos null distintos de cero explícito",
+    "VEG_C se normaliza CHO y no aparece en vector canónico",
+    "Variantes refieren slots existentes; intervalos de vigencia no se solapan",
+    "Snapshot y usuario se verifican en servidor",
+    "Categoría requerida desconocida o pregunta necesaria sin resolución produce score null",
+    "Una resolución manual no certifica ingredientes/alérgenos",
+    "UUID de sync durable sin TTL 24h; misma operación/cuerpo devuelve mismo resultado",
+    "Eliminación y tombstones no se revierten por replay offline",
+    "Diario calcula distancias por slot sin compensación entre comidas"
+  ]
+}
