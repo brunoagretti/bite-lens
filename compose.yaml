@@ -1,0 +1,48 @@
+# Local stack: PostgreSQL with pgvector, a one-shot migration job and the API.
+name: bite-lens
+
+x-backend: &backend
+  build: ./backend
+  image: bite-lens-backend:local
+  environment:
+    BITELENS_DATABASE_URL: postgresql+psycopg://bitelens:bitelens@db:5432/bitelens
+
+services:
+  db:
+    image: pgvector/pgvector:1.0.0-pg18-trixie
+    environment:
+      POSTGRES_USER: bitelens
+      POSTGRES_PASSWORD: bitelens
+      POSTGRES_DB: bitelens
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bitelens -d bitelens"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    <<: *backend
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *backend
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  db-data:
