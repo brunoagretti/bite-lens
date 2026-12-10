@@ -1,6 +1,6 @@
 # Architecture
 
-Version 0.3, 2026-12-10. Design only, nothing is implemented.
+Version 0.3, 2026-12-10. Only the M0 scaffolding is implemented: the API skeleton with health probes, migrations, the PWA shell, Docker Compose and CI. Everything else is design.
 
 Bite Lens is a modular monolith in Python: three entrypoints over one set of domain modules, one PostgreSQL database and a minimal online PWA. Scope and stack follow [D08](07-decisions.md#decision-log), [D14](07-decisions.md#decision-log), [D16](07-decisions.md#decision-log) and [D22](07-decisions.md#decision-log). Domain rules are in [domain and scoring](02-domain-and-scoring.md), models and evaluation in [AI and evaluation](05-ai-and-evaluation.md), and deployment, retention and costs in [operations and privacy](08-operations-and-privacy.md).
 
@@ -81,7 +81,7 @@ Confirm and skip require an idempotency key in both channels. A repeat with the 
 
 ## API surface
 
-The API lives under `/api/v1`. Session routes (`/auth/login`, `/auth/callback`, `/auth/logout`) sit outside the versioned prefix. FastAPI generates the OpenAPI contract, which replaces the v0.2 reference file at M0 ([D22](07-decisions.md#decision-log)). The generated contract is authoritative, and the list below names resources, not a specification. See [contracts](../contracts/README.md).
+The API lives under `/api/v1`. Session routes (`/auth/login`, `/auth/callback`, `/auth/logout`) and the health probes sit outside the versioned prefix. FastAPI generates the OpenAPI contract, which replaces the v0.2 reference file at M0 ([D22](07-decisions.md#decision-log)). The generated contract is authoritative, and the list below names resources, not a specification. See [contracts](../contracts/README.md).
 
 | Resource | Purpose |
 |---|---|
@@ -168,7 +168,7 @@ bite-lens/
   compose.yaml       local stack with PostgreSQL and pgvector
 ```
 
-Entrypoints depend on domain modules, never the reverse. Inside each module, domain rules, use cases and adapters stay separate. Production code never imports from `evals`. The backend uses [uv](https://docs.astral.sh/uv/), [Ruff](https://docs.astral.sh/ruff/) and pytest, and the PWA uses ESLint, Vitest and Playwright. Both sides run type checks. Lockfiles pin versions, and container images never use `latest` tags.
+Entrypoints depend on domain modules, never the reverse. Inside each module, domain rules, use cases and adapters stay separate. Production code never imports from `evals`. The backend uses [uv](https://docs.astral.sh/uv/), [Ruff](https://docs.astral.sh/ruff/) and pytest, and the PWA uses Oxlint, Vitest and Playwright. Type checks run with mypy in strict mode and `tsc`. Lockfiles pin versions, container images never use `latest` tags and CI pins actions by commit SHA. Dependency resolution skips releases published less than 7 days earlier (uv `exclude-newer`, pnpm `minimumReleaseAge`).
 
 ## Testing strategy
 
