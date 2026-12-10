@@ -4,7 +4,7 @@ Follow a nutritionist's block-based meal plan from the AI chat you already use.
 
 Bite Lens tracks a meal plan written as blocks (portions of food groups) per meal, with training and rest variants and an editable equivalence table. You log a meal from a chat app through an MCP server, or from a small PWA. Bite Lens asks what it needs to know (hidden oil, container depth, the contents of a composite dish), computes the per-block difference against the meal's target, and adds an AI verdict that is evaluated against human labels. It follows the plan you load. It never prescribes one.
 
-**Status:** planning v0.3 (2026-12-10). Nothing is implemented yet. This is a personal portfolio project built as a proof of concept, not a commercial product.
+**Status:** milestone M0 in progress. The repository has the backend and PWA scaffolding with health probes, migrations and CI. No domain feature is implemented yet. This is a personal portfolio project built as a proof of concept, not a commercial product, and coding agents write the code under the author's direction ([D25](docs/07-decisions.md#decision-log)).
 
 ## Why it is built this way
 
@@ -37,6 +37,20 @@ Measured results will be added here as milestones close ([roadmap](docs/06-roadm
 | [Decisions](docs/07-decisions.md) | Decision log, open questions and risks. The source of truth for scope |
 | [Operations and privacy](docs/08-operations-and-privacy.md) | Environments, deployment, cost guardrails, retention and data flows |
 | [Contracts](contracts/README.md) | v0.2 reference OpenAPI and synthetic fixtures |
+
+## Running locally
+
+Requirements: Docker, [uv](https://docs.astral.sh/uv/), Node.js 24.15 or later (26 recommended) and [pnpm](https://pnpm.io/installation).
+
+| Task | Command |
+|---|---|
+| Start PostgreSQL, apply migrations and run the API | `docker compose up --build --wait` |
+| Check the API | `curl http://127.0.0.1:8000/health/ready` |
+| Backend checks, from `backend/` | `uv run ruff check`, `uv run mypy` and `uv run pytest` |
+| PWA, from `apps/web/` | `pnpm install`, then `pnpm dev`. The dev server proxies the API |
+| PWA checks | `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build` |
+
+More commands are in the [backend README](backend/README.md). CI runs the same checks on every pull request, plus a Compose smoke test.
 
 ## Privacy and health
 
