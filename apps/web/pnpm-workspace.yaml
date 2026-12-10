@@ -1,0 +1,3 @@
+# Single-package workspace; this file holds pnpm settings.
+# Supply chain guard: install only versions published at least 7 days ago (in minutes).
+minimumReleaseAge: 10080
