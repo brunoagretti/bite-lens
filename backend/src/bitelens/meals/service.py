@@ -123,7 +123,7 @@ def _slot_context(
 ) -> SlotContext:
     version = version_on(db, account, day)
     if version is None:
-        raise DomainError(ErrorCode.NOT_FOUND, "No plan version covers this date")
+        raise DomainError(ErrorCode.NOT_FOUND, "No plan version covers this date", date="no_plan")
     slot = next(
         (row for row in version_slots(db, account, version.id) if row.key == slot_key), None
     )
@@ -213,7 +213,7 @@ def _load_draft(db: Session, account: AccountView, ident: UUID, *, lock: bool = 
     stmt = select(MealDraft).where(MealDraft.user_id == account.id, MealDraft.id == ident)
     row = db.scalar(stmt.with_for_update() if lock else stmt)
     if row is None:
-        raise DomainError(ErrorCode.NOT_FOUND, "Draft not found")
+        raise DomainError(ErrorCode.NOT_FOUND, "Draft not found", draft="not_found")
     return row
 
 
@@ -465,7 +465,7 @@ def answer_questions(
         for answer in command.answers:
             key = shown.get(answer.question_id)
             if key is None:
-                raise DomainError(ErrorCode.NOT_FOUND, "Question not found")
+                raise DomainError(ErrorCode.NOT_FOUND, "Question not found", question="not_found")
             state.answers[key] = StoredAnswer(
                 state=answer.state,
                 text=answer.text,
@@ -483,7 +483,7 @@ def answer_questions(
         for question_id in command.resolve_question_ids:
             key = shown.get(question_id)
             if key is None:
-                raise DomainError(ErrorCode.NOT_FOUND, "Question not found")
+                raise DomainError(ErrorCode.NOT_FOUND, "Question not found", question="not_found")
             if key not in state.manual_resolves:
                 state.manual_resolves.append(key)
         evaluation = _evaluate(db, account, state, context, mode=mode, confirmed=False)
@@ -536,7 +536,7 @@ def _load_meal(db: Session, account: AccountView, ident: UUID, *, lock: bool = F
     stmt = select(Meal).where(Meal.user_id == account.id, Meal.id == ident)
     meal = db.scalar(stmt.with_for_update() if lock else stmt)
     if meal is None:
-        raise DomainError(ErrorCode.NOT_FOUND, "Meal not found")
+        raise DomainError(ErrorCode.NOT_FOUND, "Meal not found", meal="not_found")
     return meal
 
 

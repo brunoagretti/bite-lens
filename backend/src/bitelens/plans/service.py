@@ -78,7 +78,7 @@ def _plan(db: Session, account: AccountView, plan_id: UUID | None = None) -> Pla
         stmt = stmt.where(Plan.id == plan_id)
     plan = db.scalar(stmt)
     if plan is None:
-        raise DomainError(ErrorCode.NOT_FOUND, "Plan not found")
+        raise DomainError(ErrorCode.NOT_FOUND, "Plan not found", plan="not_found")
     return plan
 
 
@@ -307,7 +307,7 @@ def active_plan(db: Session, account: AccountView, on_date: date | None = None) 
             if row.effective_from <= day:
                 until = versions[i + 1].effective_from if i + 1 < len(versions) else None
                 return _version_view(db, account, row, until)
-        raise DomainError(ErrorCode.NOT_FOUND, "No plan version covers this date")
+        raise DomainError(ErrorCode.NOT_FOUND, "No plan version covers this date", date="no_plan")
 
 
 def version_on(db: Session, account: AccountView, day: date) -> PlanVersion | None:
