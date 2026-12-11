@@ -222,7 +222,7 @@ def test_calendar_overrides_can_be_cleared_and_are_account_scoped(db_client: Tes
 
 
 @pytest.mark.db
-def test_override_hook_runs_for_variant_changes_and_rolls_back_on_failure(
+def test_override_hook_runs_on_each_write_and_rolls_back_on_failure(
     db_client: TestClient,
     db_session: Session,
 ) -> None:
@@ -247,13 +247,15 @@ def test_override_hook_runs_for_variant_changes_and_rolls_back_on_failure(
         assert proposed is not None
         assert proposed.variant == new
         calls.append((old, new))
-        raise DomainError(ErrorCode.CONFLICT, "Re-evaluation needs confirmation")
+        if old != new:
+            raise DomainError(ErrorCode.CONFLICT, "Re-evaluation needs confirmation")
 
     kwargs: dict[str, Any] = {"on_variant_change": re_evaluate, "route": "test override"}
     service.set_day_override(
         db_session, account, day, DayOverrideInput(variant=Variant.REST), **kwargs
     )
-    assert calls == []
+    # The hook sees every write; the meals hook compares against the day snapshot.
+    assert calls == [(Variant.REST, Variant.REST)]
     with pytest.raises(DomainError, match="needs confirmation"):
         service.set_day_override(
             db_session,
@@ -262,7 +264,7 @@ def test_override_hook_runs_for_variant_changes_and_rolls_back_on_failure(
             DayOverrideInput(variant=Variant.TRAINING),
             **kwargs,
         )
-    assert calls == [(Variant.REST, Variant.TRAINING)]
+    assert calls == [(Variant.REST, Variant.REST), (Variant.REST, Variant.TRAINING)]
     assert service.get_day_variant(db_session, account, day).variant is Variant.REST
     with db_session.begin():
         assert (

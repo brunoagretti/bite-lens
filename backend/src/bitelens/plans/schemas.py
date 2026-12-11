@@ -131,6 +131,10 @@ class CalendarView(CalendarInput):
 
 class DayOverrideInput(Command):
     variant: Variant | None
+    re_evaluate: bool = Field(
+        default=False,
+        description="Confirms re-evaluating the day's confirmed meals when the variant changes",
+    )
 
 
 class DayVariantView(BaseModel):
