@@ -90,7 +90,7 @@ def create_equivalence(
     client: TestClient,
     headers: dict[str, str],
     name: str,
-    blocks: dict[str, str] | None,
+    blocks: dict[str, str | None] | None,
     *,
     amount: str = "100",
     unit: str = "g",
@@ -144,3 +144,20 @@ def confirm(client: TestClient, headers: dict[str, str], draft_id: str, key: str
 
 def comparison(view: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return {row["block"]: row for row in view["comparison"]}
+
+
+def log_records(client: TestClient, headers: dict[str, str], records: list[dict[str, Any]]) -> None:
+    """Confirm or skip each fixture record through the API."""
+    for index, record in enumerate(records):
+        key = f"record-{index}"
+        if record.get("skip"):
+            response = client.post(
+                f"{API}/skips",
+                headers=headers | {"Idempotency-Key": key},
+                json={"date": record["date"], "slot": record["slot"]},
+            )
+        else:
+            items = [{"kind": "blocks", "blocks": record["blocks"]}]
+            draft = create_draft(client, headers, items, date=record["date"], slot=record["slot"])
+            response = confirm(client, headers, draft["id"], key)
+        assert response.status_code == 200, response.text
