@@ -17,7 +17,7 @@ Decision IDs are `S<step>-<number>`, for example `S02-04`. A later decision that
 
 ## Working rules for the autonomous run
 
-- One branch and one pull request per step, merged with a rebase after CI passes. Each pull request lists the decisions it implements.
+- Steps are delegated to Codex subagents (medium reasoning effort) in separate worktrees. One branch and one pull request per step, merged with a rebase after CI passes. Each pull request lists the decisions it implements.
 - Steps that do not depend on each other may run in parallel in separate worktrees.
 - Every behavior from the design docs that a step implements gets a test. What a step leaves out is listed in its file.
 - Nothing outward-facing beyond this repository: no cloud resources, no paid model calls, no third-party accounts.
@@ -27,11 +27,14 @@ Decision IDs are `S<step>-<number>`, for example `S02-04`. A later decision that
 | Step | Milestone | Content | Status |
 |---|---|---|---|
 | [00](implementation/00-scaffolding.md) | M0 | Backend, PWA, Compose and CI scaffolding | Merged, [#1](https://github.com/brunoagretti/bite-lens/pull/1) |
-| [01](implementation/01-engine.md) | M0, M1 | Block engine, pending reasons, baseline and English fixtures | In progress |
-| 02 | M0, M1 | Domain model, migrations and REST API: dev sign-in, plans, calendar, equivalences, drafts, questions, confirm, skip, edit, simulations, day status. Generated OpenAPI replaces the v0.2 contract | Pending |
-| 03 | M1 | PWA: plan setup, equivalences, day view, manual logging, questions, history and editing | Pending |
-| 04 | M2 | Local MCP server over stdio with tools, resources, prompts and audit | Pending |
-| 05 | M5 | Weekly summary, patterns and next-meal suggestions, over the API and MCP | Pending |
-| 06 | M4 | Worker with the jobs table, judge interface with a fake provider, lexical and vector retrieval scaffolding | Pending |
+| [01](implementation/01-engine.md) | M0, M1 | Block engine, pending reasons, baseline and English fixtures | Merged, [#2](https://github.com/brunoagretti/bite-lens/pull/2) |
+| [02](implementation/02-accounts-plans-equivalences.md) | M0, M1 | Dev sign-in, profile, plans, training calendar, equivalences, audit, generated OpenAPI replacing v0.2 | Merged, [#4](https://github.com/brunoagretti/bite-lens/pull/4) |
+| 03 | M1 | Meals API: drafts, questions, confirm, skip, edits, simulations, day status, variant re-evaluation | In progress |
+| [04](implementation/04-pwa-foundation.md) | M1 | PWA foundation: routing, Tailwind and shadcn/ui, session, manifest, API layer | Merged, [#3](https://github.com/brunoagretti/bite-lens/pull/3) |
+| 05 | M1 | PWA: generated API client, plan setup, training calendar and equivalence screens | In progress |
+| 06 | M1 | PWA: day view, manual logging, questions, history and editing | Pending |
+| 07 | M2 | Local MCP server over stdio with tools, resources, prompts and audit | Pending |
+| 08 | M5 | Weekly summary, patterns and next-meal suggestions, over the API and MCP | Pending |
+| 09 | M4 | Worker with the jobs table, judge interface with a fake provider, retrieval scaffolding | Pending |
 
 Out of scope for the autonomous run, because they need accounts, credentials or spending: the identity provider and remote MCP (M3), AWS deployment (M3), real model calls and their evaluation runs (M4), and own-use validation (M6).
