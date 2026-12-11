@@ -29,11 +29,11 @@ Decision IDs are `S<step>-<number>`, for example `S02-04`. A later decision that
 | [00](implementation/00-scaffolding.md) | M0 | Backend, PWA, Compose and CI scaffolding | Merged, [#1](https://github.com/brunoagretti/bite-lens/pull/1) |
 | [01](implementation/01-engine.md) | M0, M1 | Block engine, pending reasons, baseline and English fixtures | Merged, [#2](https://github.com/brunoagretti/bite-lens/pull/2) |
 | [02](implementation/02-accounts-plans-equivalences.md) | M0, M1 | Dev sign-in, profile, plans, training calendar, equivalences, audit, generated OpenAPI replacing v0.2 | Merged, [#4](https://github.com/brunoagretti/bite-lens/pull/4) |
-| 03 | M1 | Meals API: drafts, questions, confirm, skip, edits, simulations, day status, variant re-evaluation | In progress |
+| [03](implementation/03-meals.md) | M1 | Meals API: drafts, questions, confirm, skip, edits, simulations, day status, variant re-evaluation | Merged, [#5](https://github.com/brunoagretti/bite-lens/pull/5) (squashed: an intermediate commit failed the contract drift test) |
 | [04](implementation/04-pwa-foundation.md) | M1 | PWA foundation: routing, Tailwind and shadcn/ui, session, manifest, API layer | Merged, [#3](https://github.com/brunoagretti/bite-lens/pull/3) |
 | 05 | M1 | PWA: generated API client, plan setup, training calendar and equivalence screens | In progress |
 | 06 | M1 | PWA: day view, manual logging, questions, history and editing | Pending |
-| 07 | M2 | Local MCP server over stdio with tools, resources, prompts and audit | Pending |
+| 07 | M2 | Local MCP server over stdio with tools, resources, prompts and audit | In progress |
 | 08 | M5 | Weekly summary, patterns and next-meal suggestions, over the API and MCP | Pending |
 | 09 | M4 | Worker with the jobs table, judge interface with a fake provider, retrieval scaffolding | Pending |
 
