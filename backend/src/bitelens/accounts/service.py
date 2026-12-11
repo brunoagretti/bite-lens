@@ -48,6 +48,21 @@ def ensure_dev_user(db: Session, handle: str) -> User:
     return user
 
 
+def dev_account(db: Session, handle: str) -> AccountView:
+    """An existing, allowed local identity. Unlike sign-in, it never creates the account."""
+    with db.begin():
+        user = db.scalar(
+            select(User).where(
+                User.subject == f"{DEV_SUBJECT_PREFIX}{handle}", User.allowed.is_(True)
+            )
+        )
+        if user is None:
+            raise DomainError(
+                ErrorCode.UNAUTHENTICATED, "The configured development account does not exist"
+            )
+        return account_view(user)
+
+
 def dev_login(
     db: Session, handle: str, ttl: int, *, previous_token: str | None, route: str
 ) -> tuple[str, BrowserIdentity]:
