@@ -9,6 +9,7 @@ import { OverrideForm } from '@/setup/CalendarScreen'
 import { blocks, formatDate, formatDecimal, variantLabels } from '@/setup/fields'
 import { LoadError, Loading, SetupPage, TextField } from '@/setup/SetupUI'
 import { useResource } from '@/setup/useResource'
+import { suggestionsUrl, weekUrl } from '@/summaries/summaryFields'
 import { BlockFacts, QuestionSummary, Verdict } from './mealFacts'
 import { amount, dayUrl, mealUrl, slotStates, targetRange } from './mealFields'
 import { useDay, useDiaryDate } from './useDiaryDay'
@@ -58,9 +59,12 @@ function SlotCard({ slot, date, canLog, questions }: {
     {slot.meal_id && <div><Button asChild variant="outline">
       <Link to={mealUrl(slot.meal_id)} aria-label={`Ver comida de ${slot.label}`}>Ver comida</Link>
     </Button></div>}
-    {!slot.meal_id && canLog && <div><Button asChild>
-      <Link to={`/registrar?${query}`} aria-label={`Registrar ${slot.label}`}>Registrar</Link>
-    </Button></div>}
+    {!slot.meal_id && canLog && <div className="flex flex-wrap gap-2">
+      <Button asChild><Link to={`/registrar?${query}`} aria-label={`Registrar ${slot.label}`}>Registrar</Link></Button>
+      <Button asChild variant="outline">
+        <Link to={suggestionsUrl(date, slot.key)} aria-label={`Sugerencias para ${slot.label}`}>Ver sugerencias</Link>
+      </Button>
+    </div>}
   </CardContent></Card>
 }
 
@@ -103,6 +107,9 @@ export function DayScreen({ history = false }: { history?: boolean }) {
   return <SetupPage title={heading}>
     <TextField label={history ? 'Fecha del historial' : 'Fecha del día'} type="date" value={date} max={today || undefined}
       onChange={(event) => setDate(event.target.value)} />
+    {history && date && <div><Button asChild variant="outline">
+      <Link to={weekUrl(date)}>{copy.week.title}</Link>
+    </Button></div>}
     {profile.state.status === 'error' && <LoadError error={profile.state.error} retry={profile.retry} />}
     {((!date && profile.state.status === 'loading') || (!!date && state.status === 'loading')) && <Loading />}
     {date && state.status === 'error' && <LoadError error={state.error} retry={retry} />}
@@ -125,6 +132,9 @@ export function DayOverview({ day, canLog, onSaved, history = false }: {
           <summary className="min-h-[44px] cursor-pointer py-2 font-medium">Cambiar variante</summary>
           <DayVariant day={day} onSaved={onSaved} />
         </details>}
+      {!history && canLog && slots.some(({ required, meal_id }) => required && !meal_id) && <div>
+        <Button asChild variant="outline"><Link to={suggestionsUrl(day.date)}>{copy.suggestions.title}</Link></Button>
+      </div>}
     </CardContent></Card>
     {!day.plan_version_id && <p>No hay un plan activo para esta fecha. <Link to="/plan"
       className="inline-flex min-h-[44px] items-center font-medium text-primary underline">Revisá tu plan</Link>.</p>}

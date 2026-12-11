@@ -28,6 +28,8 @@ export const copy = {
   plan: { title: 'Plan' },
   equivalences: { title: 'Equivalencias' },
   history: { title: 'Historial' },
+  week: { title: 'Resumen semanal' },
+  suggestions: { title: 'Sugerencias para la próxima comida' },
   more: { title: 'Más' },
   settings: { title: 'Configuración' },
   notFound: {

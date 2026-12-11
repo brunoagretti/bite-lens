@@ -11,14 +11,20 @@ function dateInZone(timeZone: string) {
   return ['year', 'month', 'day'].map((part) => parts.find(({ type }) => type === part)?.value).join('-')
 }
 
-export function useDiaryDate() {
-  const [search, setSearch] = useSearchParams()
+/** The account's local today, from the profile time zone. Empty while the profile loads. */
+export function useToday() {
   const { setup: { client } } = useSession()
   const load = useCallback(async (signal: AbortSignal) =>
     responseData(await client.GET('/api/v1/profile', { signal })), [client])
   const profile = useResource(load)
   const today = profile.state.status === 'ready'
     ? dateInZone(profile.state.data.timezone ?? 'America/Argentina/Buenos_Aires') : ''
+  return { today, profile }
+}
+
+export function useDiaryDate() {
+  const [search, setSearch] = useSearchParams()
+  const { today, profile } = useToday()
   const requested = localDate.safeParse(search.get('fecha'))
   return {
     date: requested.success ? requested.data : today,

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { responseData, type Schema } from '@/api/client'
 import { ApiError } from '@/api/http'
 import { Button } from '@/components/ui/button'
@@ -8,23 +8,25 @@ import { useSession } from '@/session/session-context'
 import { copy } from '@/strings'
 import { formatDate, localDate, saveError, variantLabels } from '@/setup/fields'
 import { CheckField, FormError, LoadError, Loading, SelectField, SetupPage, TextField } from '@/setup/SetupUI'
+import { readPrefill, type SuggestionPrefill } from '@/summaries/summaryFields'
 import { useDay, useDiaryDate } from './useDiaryDay'
 import { DraftReview } from './DraftReview'
 import { MealItems } from './MealItems'
 import { dayUrl, listDraftItems, mealUrl, type ListedItem } from './mealFields'
 
-function MealEntry({ day, slot, visible, onReview, onCommitted }: {
+function MealEntry({ day, slot, visible, prefill, onReview, onCommitted }: {
   day: Schema['DayStatusView']
   slot: Schema['SlotStatusView']
   visible: boolean
+  prefill?: SuggestionPrefill
   onReview: (draft: Schema['DraftView']) => void
   onCommitted: (meal: Schema['MealView']) => void
 }) {
   const { setup: { client, write } } = useSession()
-  const [mode, setMode] = useState<Schema['MealMode']>('consumed')
-  const [entries, setEntries] = useState<ListedItem[]>([])
+  const [mode, setMode] = useState<Schema['MealMode']>(prefill ? 'before_eating' : 'consumed')
+  const [entries, setEntries] = useState<ListedItem[]>(prefill?.entries ?? [])
   const [working, setWorking] = useState(false)
-  const [noOil, setNoOil] = useState(false)
+  const [noOil, setNoOil] = useState(prefill?.noOil ?? false)
   const [copyOpen, setCopyOpen] = useState(false)
   const [source, setSource] = useState('')
   const [skipOpen, setSkipOpen] = useState(false)
@@ -59,6 +61,7 @@ function MealEntry({ day, slot, visible, onReview, onCommitted }: {
       <legend className="sr-only">Datos de la comida</legend>
       <SelectField label="Qué querés hacer" value={mode} onChange={(event) => {
         setMode(event.target.value === 'before_eating' ? 'before_eating' : 'consumed')
+        if (prefill && event.target.value === 'consumed') setNoOil(false)
         setCopyOpen(false)
         setSkipOpen(false)
         setError('')
@@ -121,8 +124,11 @@ function MealEntry({ day, slot, visible, onReview, onCommitted }: {
   </CardContent></Card></div>
 }
 
-function LogDay({ day, requestedSlot, readOnly }: {
-  day: Schema['DayStatusView']; requestedSlot: string | null; readOnly: boolean
+function LogDay({ day, requestedSlot, readOnly, prefill }: {
+  day: Schema['DayStatusView']
+  requestedSlot: string | null
+  readOnly: boolean
+  prefill?: SuggestionPrefill
 }) {
   const navigate = useNavigate()
   const [, setSearch] = useSearchParams()
@@ -143,7 +149,7 @@ function LogDay({ day, requestedSlot, readOnly }: {
       {available.map((entry) => <option key={entry.key} value={entry.key}>{entry.label} · {entry.local_time.slice(0, 5)}</option>)}
     </SelectField>
     {requestedSlot && !slot && <p>Ese turno ya no está disponible para registrar. Elegí otro turno o revisá el día.</p>}
-    {slot && <MealEntry key={slot.key} day={day} slot={slot} onReview={setDraft} onCommitted={onCommitted} visible={!draft} />}
+    {slot && <MealEntry key={slot.key} day={day} slot={slot} onReview={setDraft} onCommitted={onCommitted} visible={!draft} prefill={prefill} />}
     {draft && <DraftReview key={draft.id} initial={draft} onConfirmed={onCommitted} onBack={() => setDraft(undefined)}
       onReload={() => void navigate(dayUrl(day.date), { replace: true })} />}
   </>
@@ -151,8 +157,14 @@ function LogDay({ day, requestedSlot, readOnly }: {
 
 export function LoggingScreen() {
   const [search] = useSearchParams()
+  const location = useLocation()
+  const { state: session } = useSession()
+  const slot = search.get('turno')
   const { date, today, setDate, profile } = useDiaryDate()
   const { state, retry } = useDay(date)
+  const prefill = session.status === 'signed-in'
+    ? readPrefill(location.state, session.session.user.id, date, slot)
+    : undefined
   return <SetupPage title={copy.log.title} back={date ? { to: dayUrl(date), label: 'Volver al día' } : undefined}>
     <TextField label="Fecha de la comida" type="date" value={date} max={today || undefined} onChange={(event) => setDate(event.target.value)} />
     {profile.state.status === 'error' && <LoadError error={profile.state.error} retry={profile.retry} />}
@@ -160,7 +172,8 @@ export function LoggingScreen() {
     {date && state.status === 'error' && <LoadError error={state.error} retry={retry} />}
     {state.status === 'ready' && state.data && today && <>
       <p className="sr-only">Registro del {formatDate(date)}</p>
-      <LogDay key={date} day={state.data} requestedSlot={search.get('turno')} readOnly={date > today} />
+      <LogDay key={prefill ? location.key : date} day={state.data} requestedSlot={slot} readOnly={date > today}
+        prefill={prefill} />
     </>}
   </SetupPage>
 }

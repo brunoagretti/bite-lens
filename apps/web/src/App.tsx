@@ -19,6 +19,9 @@ const DayScreen = lazy(() => import('@/logging/DayScreen').then(({ DayScreen }) 
 const LoggingScreen = lazy(() => import('@/logging/LoggingScreen').then(({ LoggingScreen }) => ({ default: LoggingScreen })))
 const MealScreen = lazy(() => import('@/logging/MealScreen').then(({ MealScreen }) => ({ default: MealScreen })))
 
+const WeekScreen = lazy(() => import('@/summaries/WeekScreen').then(({ WeekScreen }) => ({ default: WeekScreen })))
+const SuggestionsScreen = lazy(() => import('@/summaries/SuggestionsScreen').then(({ SuggestionsScreen }) => ({ default: SuggestionsScreen })))
+
 const DevSignInForm = import.meta.env.DEV
   ? lazy(() => import('@/session/DevSignInForm').then(({ DevSignInForm }) => ({ default: DevSignInForm })))
   : null
@@ -227,6 +230,7 @@ export default function App() {
           <Route element={<PrivateLayout />}>
             <Route index element={<Navigate to="/hoy" replace />} />
             <Route path="/hoy" element={<DayScreen />} />
+            <Route path="/sugerencias" element={<SuggestionsScreen />} />
             <Route path="/registrar" element={<LoggingScreen />} />
             <Route path="/comidas/:mealId" element={<MealScreen />} />
             <Route path="/plan" element={<ActivePlanScreen />} />
@@ -241,6 +245,7 @@ export default function App() {
             <Route path="/plan/equivalencias/:id/versiones/:versionId" element={<EquivalenceDetailScreen />} />
             <Route path="/mas" element={<MoreScreen />} />
             <Route path="/mas/historial" element={<DayScreen history />} />
+            <Route path="/mas/semana" element={<WeekScreen />} />
             <Route path="/mas/configuracion" element={<SettingsScreen />} />
             <Route path="*" element={<NotFound />} />
           </Route>

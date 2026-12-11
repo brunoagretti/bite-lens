@@ -86,7 +86,7 @@ Code: `backend/src/bitelens/summaries/` (`week.py`, `suggestions.py`, `schemas.p
 
 ## Left for later steps
 
-- The PWA week view and suggestion screen.
+- The [PWA week view and suggestion screen](10-pwa-weekly-insights.md) are implemented separately.
 - An allergy and restriction model on the profile, filtering candidates before composition and never relaxing.
 - Ranking by what the user actually eats, saving a logged meal as a recipe, and suggestions that reuse free-text matches.
 - Patterns across several weeks and a review of the threshold during own use (M6).
