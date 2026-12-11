@@ -1,0 +1,37 @@
+[
+  {
+    "name": "Proteína sintética A",
+    "preparation": "cocida",
+    "reference_quantity": {"amount": "100", "unit": "g"},
+    "blocks": {"PROT": "1"},
+    "scaling": "linear",
+    "composite_method": "not_compound",
+    "source": "user_defined",
+    "source_note": "Synthetic test data. These values describe no real food."
+  },
+  {
+    "name": "Porción sintética B",
+    "preparation": "horneada",
+    "reference_quantity": {"amount": "1", "unit": "unit"},
+    "blocks": {"VEG_C": "1", "FAT": "0.25"},
+    "scaling": "discrete",
+    "composite_method": "direct_equivalence",
+    "source": "user_defined",
+    "source_note": "Synthetic test data. These values describe no real food."
+  },
+  {
+    "name": "Aceite sintético C",
+    "preparation": "sin cocción",
+    "reference_quantity": {
+      "amount": "1",
+      "unit": "household",
+      "household_description": "cucharita de prueba",
+      "household_mass_g": "5"
+    },
+    "blocks": {"FAT": "1"},
+    "scaling": "linear",
+    "composite_method": "not_compound",
+    "source": "user_defined",
+    "source_note": "Synthetic test data. These values describe no real food."
+  }
+]
