@@ -1,6 +1,6 @@
 # MCP server
 
-Version 0.3, 2026-12-10. Design only, nothing is implemented. Bite Lens exposes its plan, records and engine as an MCP server so the author can query, plan and log meals from the AI chat apps used every day. Decisions D06 to D11 and D20 in the [decision log](07-decisions.md#decision-log) frame this document.
+Version 0.4, 2026-12-11. The local stdio server (M2) is implemented in [step 07](implementation/07-mcp-local.md). The remote server, OAuth and the M5 tools are design only. Bite Lens exposes its plan, records and engine as an MCP server so the author can query, plan and log meals from the AI chat apps used every day. Decisions D06 to D11 and D20 in the [decision log](07-decisions.md#decision-log) frame this document.
 
 ## Clients and transport
 
@@ -56,7 +56,7 @@ The server cannot prove that a person approved a call. It limits the damage inst
 
 ## Questions before the verdict
 
-`propose_meal` and `answer_meal_questions` return the same questions the PWA would ask: added oil, container depth, composite contents, preparation and quantity, depending on what is missing ([domain and scoring](02-domain-and-scoring.md)). The agent asks them in the chat. An `unknown` answer is stored as `unknown`. It is not turned into a default. If a required block stays unknown and no manual resolution is given, the meal can be confirmed but its verdict stays pending ([D10](07-decisions.md#decision-log)).
+`propose_meal` and `answer_meal_questions` return the same questions the PWA would ask: added oil, container depth, composite contents, preparation and quantity, depending on what is missing ([domain and scoring](02-domain-and-scoring.md)). The agent asks them in the chat. An `unknown` answer is stored as `unknown`. It is not turned into a default. If a required block stays unknown and no manual resolution is given, the meal can be confirmed but its verdict stays pending ([D10](07-decisions.md#decision-log)). `confirm_meal` refuses with `question_pending` while a blocking question has no answer at all, so the agent has to ask it first. `unknown` counts as an answer.
 
 ## Photos from the chat
 
