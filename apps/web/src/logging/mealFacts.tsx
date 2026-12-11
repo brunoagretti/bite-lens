@@ -10,7 +10,7 @@ const pendingReasons = {
 } satisfies Record<Schema['PendingReason'], string>
 
 const verdictStates = {
-  pending: 'Pendiente', computing: 'En preparación', failed: 'No disponible',
+  pending: 'Pendiente', computing: 'En preparación', failed: 'No disponible', stale: 'Desactualizado',
   on_plan: 'Dentro del plan', minor_deviation: 'Diferencia leve', off_plan: 'Fuera del plan',
 } satisfies Record<Schema['VerdictState'], string>
 

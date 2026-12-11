@@ -38,6 +38,9 @@ from bitelens.equivalences.schemas import (
     ReferenceUnit,
 )
 from bitelens.errors import DomainError, ErrorCode
+from bitelens.jobs.models import Job
+from bitelens.retrieval.embeddings import MIN_SIMILARITY, FakeEmbedder
+from bitelens.retrieval.models import EquivalenceEmbedding
 from bitelens.schemas import MAX_AMOUNT
 
 BLOCK_COLUMNS = {
@@ -248,6 +251,7 @@ def _append(
         )
         for key, nutrient in command.nutrients_per_100g.items()
     )
+    db.add(Job(user_id=account.id, kind="embed", version_id=row.id))
     record_write(db, account.id, route, eq.id, row.id)
     return EquivalenceView(
         id=eq.id,
@@ -385,19 +389,66 @@ def list_equivalences(
 
 
 def _search(
-    db: Session, account: AccountView, query: str, block: Block | None, limit: int
+    db: Session,
+    account: AccountView,
+    query: str,
+    block: Block | None,
+    limit: int,
+    *,
+    hybrid: bool = True,
 ) -> list[tuple[Equivalence, EquivalenceVersion]]:
     tsquery = func.plainto_tsquery(cast(SPANISH_SEARCH_CONFIG, REGCONFIG), query)
     document = EquivalenceVersion.search_document
-    stmt = _current_equivalences(account).where(document.bool_op("@@")(tsquery))
+    candidates = _current_equivalences(account)
     if block is not None:
-        stmt = stmt.where(BLOCK_COLUMNS[block] > 0)
-    stmt = stmt.order_by(
-        func.ts_rank_cd(document, tsquery).desc(),
-        EquivalenceVersion.name,
-        Equivalence.id,
-    ).limit(limit)
-    return [(eq, row) for eq, row in db.execute(stmt)]
+        candidates = candidates.where(BLOCK_COLUMNS[block] > 0)
+    window = max(25, limit)
+    lexical = [
+        (eq, row)
+        for eq, row in db.execute(
+            candidates.where(document.bool_op("@@")(tsquery))
+            .order_by(
+                func.ts_rank_cd(document, tsquery).desc(), EquivalenceVersion.name, Equivalence.id
+            )
+            .limit(window)
+        )
+    ]
+    if not hybrid:
+        return lexical[:limit]
+
+    embedder = FakeEmbedder()
+    vector = embedder.embed(query)
+    if not any(vector):
+        return lexical[:limit]
+    distance = EquivalenceEmbedding.embedding.cosine_distance(vector)
+    semantic = [
+        (eq, row)
+        for eq, row in db.execute(
+            candidates.join(
+                EquivalenceEmbedding,
+                and_(
+                    EquivalenceEmbedding.user_id == EquivalenceVersion.user_id,
+                    EquivalenceEmbedding.version_id == EquivalenceVersion.id,
+                ),
+            )
+            .where(
+                EquivalenceEmbedding.model_id == embedder.model_id, distance <= 1 - MIN_SIMILARITY
+            )
+            .order_by(distance, EquivalenceVersion.name, Equivalence.id)
+            .limit(window)
+        )
+    ]
+    if not semantic:
+        return lexical[:limit]
+
+    # Reciprocal rank fusion with lexical-first ties, retaining candidates from either side.
+    scores: dict[UUID, float] = {}
+    rows: dict[UUID, tuple[Equivalence, EquivalenceVersion]] = {}
+    for ranking in (lexical, semantic):
+        for rank, (eq, row) in enumerate(ranking, 1):
+            scores[row.id] = scores.get(row.id, 0) + 1 / (60 + rank)
+            rows[row.id] = (eq, row)
+    return [rows[ident] for ident in sorted(scores, key=scores.__getitem__, reverse=True)[:limit]]
 
 
 def search_equivalences(
@@ -405,15 +456,18 @@ def search_equivalences(
     account: AccountView,
     query: str,
     block: Block | None = None,
+    *,
+    hybrid: bool = True,
 ) -> list[EquivalenceSummary]:
-    """Lexical retrieval entrypoint. Hybrid ranking can reuse the scoped candidate query."""
     with db.begin():
-        return [_summary(eq, row) for eq, row in _search(db, account, query, block, 25)]
+        return [
+            _summary(eq, row) for eq, row in _search(db, account, query, block, 25, hybrid=hybrid)
+        ]
 
 
 def match_text(db: Session, account: AccountView, text: str, limit: int) -> list[UUID]:
-    """Version IDs of the best lexical matches for free text, in the caller's transaction."""
-    return [row.id for _, row in _search(db, account, text, None, limit)]
+    """Lexical matches for automatic classification in the caller's transaction."""
+    return [row.id for _, row in _search(db, account, text, None, limit, hybrid=False)]
 
 
 @dataclass(frozen=True, slots=True)

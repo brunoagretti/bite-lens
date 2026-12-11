@@ -1,4 +1,4 @@
-# Local stack: PostgreSQL with pgvector, a one-shot migration job and the API.
+# Local stack: PostgreSQL with pgvector, a one-shot migration job, API and worker.
 name: bite-lens
 
 x-backend: &backend
@@ -44,6 +44,13 @@ services:
       interval: 5s
       timeout: 5s
       retries: 12
+
+  worker:
+    <<: *backend
+    command: ["python", "-m", "bitelens.worker"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
 
 volumes:
   db-data:

@@ -157,6 +157,7 @@ def test_worked_example_oil_unknown_then_manual_resolution(
         "state": "computing",
         "reasons": [],
         "explanation": None,
+        "error_class": None,
         "prompt_version": None,
         "model_id": None,
         "rules_version": "blocks-v1",

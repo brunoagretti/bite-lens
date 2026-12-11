@@ -9,8 +9,10 @@ from sqlalchemy import create_engine, pool
 import bitelens.accounts.models
 import bitelens.audit.models
 import bitelens.equivalences.models
+import bitelens.jobs.models
 import bitelens.meals.models
-import bitelens.plans.models  # noqa: F401
+import bitelens.plans.models
+import bitelens.retrieval.models  # noqa: F401
 from bitelens.db import Base
 from bitelens.settings import get_settings
 

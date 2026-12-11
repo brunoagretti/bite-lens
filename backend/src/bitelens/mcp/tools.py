@@ -46,7 +46,7 @@ from bitelens.summaries.week import monday_of, week_summary
 from bitelens.verdict.pending import MealMode
 
 READ = ToolAnnotations(read_only_hint=True, open_world_hint=False)
-PROPOSE = ToolAnnotations(
+NON_IDEMPOTENT_WRITE = ToolAnnotations(
     read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=False
 )
 REPEATABLE_WRITE = ToolAnnotations(
@@ -288,7 +288,7 @@ def register_tools(server: MCPServer, runtime: Runtime) -> None:
 
     @server.tool(
         title="Propose a meal (draft)",
-        annotations=PROPOSE,
+        annotations=NON_IDEMPOTENT_WRITE,
         description=(
             "Create a draft from the user's description and compute its blocks. Saves no meal. "
             "Returns `id`, the per-block difference against the slot target and the questions "
@@ -394,6 +394,20 @@ def register_tools(server: MCPServer, runtime: Runtime) -> None:
             return meal_reply(view, draft_id)
 
         return runtime.call("confirm_meal", origin_of(ctx), work, requested=(draft_id,))
+
+    @server.tool(
+        title="Retry a meal verdict",
+        annotations=NON_IDEMPOTENT_WRITE,
+        description="Queue a new verdict for the current revision after a failure.",
+    )
+    def retry_verdict(
+        ctx: Context,
+        meal_id: Annotated[UUID, Field(description="Meal ID from get_day_status")],
+    ) -> Annotated[CallToolResult, MealView]:
+        def work(db: Session, account: AccountView, origin: str) -> Reply:
+            return meal_reply(meals.retry_verdict(db, account, meal_id))
+
+        return runtime.call("retry_verdict", origin_of(ctx), work, requested=(meal_id,))
 
     @server.tool(
         title="Simulate a meal",
