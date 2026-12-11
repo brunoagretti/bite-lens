@@ -105,90 +105,93 @@ def _target_views(targets: Mapping[Block, Target | None]) -> dict[Block, TargetV
 def day_status(db: Session, account: AccountView, day: date) -> DayStatusView:
     """Derived from current revisions. Drafts and simulations never count."""
     with db.begin():
-        variant, frozen = day_variant(db, account, day)
-        version = version_on(db, account, day)
-        if version is None:
-            return DayStatusView(
-                date=day,
-                variant=variant,
-                variant_snapshot=frozen,
-                plan_version_id=None,
-                rules_version=RULES_VERSION,
-                slots=[],
-                blocks=daily_blocks([]),
-                pending_questions=[],
-                coverage=CoverageView(numerator=0, denominator=0, complete=False),
-            )
-        meals = {
-            meal.slot_key: meal
-            for meal in db.scalars(
-                select(Meal).where(
-                    Meal.user_id == account.id,
-                    Meal.local_date == day,
-                    Meal.status != MealStatus.DELETED,
-                )
-            )
-        }
-        revisions = _current_revisions(db, account, list(meals.values()))
-        facts = revision_facts(db, account, [revision.id for revision in revisions.values()])
-        slots: list[SlotStatusView] = []
-        entries: list[SlotEntry] = []
-        questions: list[DayQuestionView] = []
-        numerator = denominator = 0
-        for slot in version_slots(db, account, version.id):
-            targets = slot_targets(db, account, slot.id, variant)
-            meal = meals.get(slot.key)
-            revision = revisions.get(meal.id) if meal else None
-            results: list[BlockResult] = []
-            if meal is None:
-                state = SlotState.WITHOUT_INFORMATION if slot.required else SlotState.NOT_APPLICABLE
-            elif meal.status == MealStatus.SKIPPED:
-                state = SlotState.SKIPPED
-            else:
-                state = SlotState.CONFIRMED
-            if revision is not None and state is SlotState.CONFIRMED:
-                results = [row_result(row) for row in facts.results.get(revision.id, [])]
-                for row in facts.questions.get(revision.id, []):
-                    if row.resolution_kind is None and meal is not None:
-                        questions.append(
-                            DayQuestionView(
-                                slot=slot.key, meal_id=meal.id, question=question_view(row)
-                            )
-                        )
-            if slot.required or meal is not None:
-                denominator += 1
-                numerator += state in {SlotState.CONFIRMED, SlotState.SKIPPED}
-            entries.append(SlotEntry(state, targets, results))
-            slots.append(
-                SlotStatusView(
-                    key=slot.key,
-                    label=slot.label,
-                    local_time=slot.local_time,
-                    required=slot.required,
-                    state=state,
-                    meal_id=meal.id if meal else None,
-                    revision=revision.revision if revision else None,
-                    origin=revision.origin if revision else None,
-                    targets=_target_views(targets),
-                    comparison=[result_view(result) for result in results],
-                    verdict=verdict_view(facts.verdicts.get(revision.id)) if revision else None,
-                )
-            )
+        return build_day_status(db, account, day)
+
+
+def build_day_status(db: Session, account: AccountView, day: date) -> DayStatusView:
+    """`day_status` inside the caller's transaction, so a week reads its days in one."""
+    variant, frozen = day_variant(db, account, day)
+    version = version_on(db, account, day)
+    if version is None:
         return DayStatusView(
             date=day,
             variant=variant,
             variant_snapshot=frozen,
-            plan_version_id=version.id,
+            plan_version_id=None,
             rules_version=RULES_VERSION,
-            slots=slots,
-            blocks=daily_blocks(entries),
-            pending_questions=questions,
-            coverage=CoverageView(
-                numerator=numerator,
-                denominator=denominator,
-                complete=denominator > 0 and numerator == denominator,
-            ),
+            slots=[],
+            blocks=daily_blocks([]),
+            pending_questions=[],
+            coverage=CoverageView(numerator=0, denominator=0, complete=False),
         )
+    meals = {
+        meal.slot_key: meal
+        for meal in db.scalars(
+            select(Meal).where(
+                Meal.user_id == account.id,
+                Meal.local_date == day,
+                Meal.status != MealStatus.DELETED,
+            )
+        )
+    }
+    revisions = _current_revisions(db, account, list(meals.values()))
+    facts = revision_facts(db, account, [revision.id for revision in revisions.values()])
+    slots: list[SlotStatusView] = []
+    entries: list[SlotEntry] = []
+    questions: list[DayQuestionView] = []
+    numerator = denominator = 0
+    for slot in version_slots(db, account, version.id):
+        targets = slot_targets(db, account, slot.id, variant)
+        meal = meals.get(slot.key)
+        revision = revisions.get(meal.id) if meal else None
+        results: list[BlockResult] = []
+        if meal is None:
+            state = SlotState.WITHOUT_INFORMATION if slot.required else SlotState.NOT_APPLICABLE
+        elif meal.status == MealStatus.SKIPPED:
+            state = SlotState.SKIPPED
+        else:
+            state = SlotState.CONFIRMED
+        if revision is not None and state is SlotState.CONFIRMED:
+            results = [row_result(row) for row in facts.results.get(revision.id, [])]
+            for row in facts.questions.get(revision.id, []):
+                if row.resolution_kind is None and meal is not None:
+                    questions.append(
+                        DayQuestionView(slot=slot.key, meal_id=meal.id, question=question_view(row))
+                    )
+        if slot.required or meal is not None:
+            denominator += 1
+            numerator += state in {SlotState.CONFIRMED, SlotState.SKIPPED}
+        entries.append(SlotEntry(state, targets, results))
+        slots.append(
+            SlotStatusView(
+                key=slot.key,
+                label=slot.label,
+                local_time=slot.local_time,
+                required=slot.required,
+                state=state,
+                meal_id=meal.id if meal else None,
+                revision=revision.revision if revision else None,
+                origin=revision.origin if revision else None,
+                targets=_target_views(targets),
+                comparison=[result_view(result) for result in results],
+                verdict=verdict_view(facts.verdicts.get(revision.id)) if revision else None,
+            )
+        )
+    return DayStatusView(
+        date=day,
+        variant=variant,
+        variant_snapshot=frozen,
+        plan_version_id=version.id,
+        rules_version=RULES_VERSION,
+        slots=slots,
+        blocks=daily_blocks(entries),
+        pending_questions=questions,
+        coverage=CoverageView(
+            numerator=numerator,
+            denominator=denominator,
+            complete=denominator > 0 and numerator == denominator,
+        ),
+    )
 
 
 def _current_revisions(
