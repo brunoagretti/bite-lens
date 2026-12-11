@@ -1740,6 +1740,23 @@
         "$ref": "#/components/schemas/NonNegativeDecimal-Input",
         "le": 1
       },
+      "GapView": {
+        "properties": {
+          "block": {
+            "$ref": "#/components/schemas/Block"
+          },
+          "deficit": {
+            "title": "Deficit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "block",
+          "deficit"
+        ],
+        "title": "GapView",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1956,6 +1973,116 @@
           "revisions"
         ],
         "title": "MealView",
+        "type": "object"
+      },
+      "NextMealSuggestionsView": {
+        "properties": {
+          "accumulated": {
+            "description": "The day's differences so far, shown apart. They never change the targets",
+            "items": {
+              "$ref": "#/components/schemas/DailyBlockView"
+            },
+            "title": "Accumulated",
+            "type": "array"
+          },
+          "candidates": {
+            "description": "Equivalences that passed the filters",
+            "title": "Candidates",
+            "type": "integer"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "excluded_equivalence_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Excluded Equivalence Ids",
+            "type": "array"
+          },
+          "label": {
+            "const": "preview",
+            "default": "preview",
+            "title": "Label",
+            "type": "string"
+          },
+          "options": {
+            "description": "Best first, each checked by the engine",
+            "items": {
+              "$ref": "#/components/schemas/SuggestionView"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "plan_version_id": {
+            "format": "uuid",
+            "title": "Plan Version Id",
+            "type": "string"
+          },
+          "rules_version": {
+            "title": "Rules Version",
+            "type": "string"
+          },
+          "slot": {
+            "title": "Slot",
+            "type": "string"
+          },
+          "slot_choice": {
+            "$ref": "#/components/schemas/SlotChoice"
+          },
+          "slot_label": {
+            "title": "Slot Label",
+            "type": "string"
+          },
+          "targets": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/TargetView"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": "The slot's own targets. Other slots never move them",
+            "propertyNames": {
+              "$ref": "#/components/schemas/Block"
+            },
+            "title": "Targets",
+            "type": "object"
+          },
+          "uncovered_blocks": {
+            "description": "Prescribed blocks that no current equivalence can add within the target",
+            "items": {
+              "$ref": "#/components/schemas/Block"
+            },
+            "title": "Uncovered Blocks",
+            "type": "array"
+          },
+          "variant": {
+            "$ref": "#/components/schemas/Variant"
+          }
+        },
+        "required": [
+          "date",
+          "slot",
+          "slot_label",
+          "slot_choice",
+          "plan_version_id",
+          "variant",
+          "rules_version",
+          "targets",
+          "accumulated",
+          "options",
+          "uncovered_blocks",
+          "candidates",
+          "excluded_equivalence_ids"
+        ],
+        "title": "NextMealSuggestionsView",
         "type": "object"
       },
       "NonNegativeDecimal-Input": {
@@ -3122,6 +3249,14 @@
         "title": "SkipInput",
         "type": "object"
       },
+      "SlotChoice": {
+        "enum": [
+          "requested",
+          "next_open"
+        ],
+        "title": "SlotChoice",
+        "type": "string"
+      },
       "SlotInput": {
         "additionalProperties": false,
         "properties": {
@@ -3373,6 +3508,108 @@
           "id"
         ],
         "title": "SlotView",
+        "type": "object"
+      },
+      "SuggestedItemView": {
+        "properties": {
+          "allergen_status": {
+            "$ref": "#/components/schemas/AllergenStatus",
+            "description": "`unknown` means nobody reviewed its allergens. It is never called compatible"
+          },
+          "blocks": {
+            "$ref": "#/components/schemas/BlockAmounts",
+            "description": "What this quantity adds, from the engine"
+          },
+          "equivalence_id": {
+            "format": "uuid",
+            "title": "Equivalence Id",
+            "type": "string"
+          },
+          "item": {
+            "$ref": "#/components/schemas/EquivalenceItem-Output",
+            "description": "Ready for simulate_meal or a meal draft"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "preparation": {
+            "title": "Preparation",
+            "type": "string"
+          },
+          "recipe": {
+            "description": "A saved recipe whose blocks come from its ingredients",
+            "title": "Recipe",
+            "type": "boolean"
+          },
+          "source": {
+            "$ref": "#/components/schemas/EquivalenceSource"
+          }
+        },
+        "required": [
+          "item",
+          "equivalence_id",
+          "name",
+          "preparation",
+          "recipe",
+          "source",
+          "allergen_status",
+          "blocks"
+        ],
+        "title": "SuggestedItemView",
+        "type": "object"
+      },
+      "SuggestionView": {
+        "properties": {
+          "added_oil": {
+            "$ref": "#/components/schemas/AddedOil",
+            "default": "none",
+            "description": "Validated assuming no oil is added beyond the listed items"
+          },
+          "blocks": {
+            "$ref": "#/components/schemas/BlockAmounts"
+          },
+          "comparison": {
+            "description": "Engine facts against the slot target",
+            "items": {
+              "$ref": "#/components/schemas/BlockResultView"
+            },
+            "title": "Comparison",
+            "type": "array"
+          },
+          "gaps": {
+            "description": "Blocks still below the slot target",
+            "items": {
+              "$ref": "#/components/schemas/GapView"
+            },
+            "title": "Gaps",
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SuggestedItemView"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rank",
+          "items",
+          "blocks",
+          "comparison",
+          "gaps",
+          "reason"
+        ],
+        "title": "SuggestionView",
         "type": "object"
       },
       "TargetInput-Input": {
@@ -5857,6 +6094,138 @@
         "summary": "Create Edit Draft",
         "tags": [
           "meals"
+        ]
+      }
+    },
+    "/api/v1/next-meal-suggestions": {
+      "get": {
+        "description": "Options from the user's equivalences for one slot, each checked by the engine.",
+        "operationId": "get_next_meal_suggestions_api_v1_next_meal_suggestions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "date",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Date",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Defaults to the first required slot of the date without a record",
+            "in": "query",
+            "name": "slot",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SlotKey"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Defaults to the first required slot of the date without a record",
+              "title": "Slot"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 3,
+              "maximum": 5,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Equivalences to leave out, such as foods not at hand",
+            "in": "query",
+            "name": "exclude_equivalence_ids",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Equivalences to leave out, such as foods not at hand",
+              "title": "Exclude Equivalence Ids"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NextMealSuggestionsView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "BrowserSession": []
+          }
+        ],
+        "summary": "Get Next Meal Suggestions",
+        "tags": [
+          "summaries"
         ]
       }
     },
