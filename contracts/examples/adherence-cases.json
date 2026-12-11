@@ -1,0 +1,333 @@
+{
+  "disclaimer": "Synthetic contract examples, not clinical data or a model evaluation",
+  "rules_version": "blocks-v1",
+  "cases": [
+    {
+      "id": "exact",
+      "targets": {
+        "PROT": {
+          "min": 1,
+          "max": 1,
+          "weight": 1
+        },
+        "CHO": null,
+        "VEG_A": null,
+        "VEG_B": null,
+        "FAT": null,
+        "FRUIT": null
+      },
+      "observed": {
+        "PROT": 1,
+        "CHO": 0,
+        "VEG_A": 0,
+        "VEG_B": 0,
+        "FAT": 0,
+        "FRUIT": 0
+      },
+      "mode": "consumed",
+      "confirmed": true,
+      "open_blocking_questions": [],
+      "expected_pending_reasons": [],
+      "expected_baseline": 100
+    },
+    {
+      "id": "half_block",
+      "targets": {
+        "PROT": {
+          "min": 1,
+          "max": 1,
+          "weight": 1
+        },
+        "CHO": null,
+        "VEG_A": null,
+        "VEG_B": null,
+        "FAT": null,
+        "FRUIT": null
+      },
+      "observed": {
+        "PROT": 0.5,
+        "CHO": 0,
+        "VEG_A": 0,
+        "VEG_B": 0,
+        "FAT": 0,
+        "FRUIT": 0
+      },
+      "mode": "consumed",
+      "confirmed": true,
+      "open_blocking_questions": [],
+      "expected_pending_reasons": [],
+      "expected_baseline": 50
+    },
+    {
+      "id": "cho_excess",
+      "targets": {
+        "PROT": null,
+        "CHO": {
+          "min": 1,
+          "max": 1,
+          "weight": 1
+        },
+        "VEG_A": null,
+        "VEG_B": null,
+        "FAT": null,
+        "FRUIT": null
+      },
+      "observed": {
+        "PROT": 0,
+        "CHO": 2,
+        "VEG_A": 0,
+        "VEG_B": 0,
+        "FAT": 0,
+        "FRUIT": 0
+      },
+      "mode": "consumed",
+      "confirmed": true,
+      "open_blocking_questions": [],
+      "expected_pending_reasons": [],
+      "expected_baseline": 0
+    },
+    {
+      "id": "range",
+      "targets": {
+        "PROT": null,
+        "CHO": null,
+        "VEG_A": null,
+        "VEG_B": {
+          "min": 1,
+          "max": 2,
+          "weight": 1
+        },
+        "FAT": null,
+        "FRUIT": null
+      },
+      "observed": {
+        "PROT": 0,
+        "CHO": 0,
+        "VEG_A": 0,
+        "VEG_B": 1.5,
+        "FAT": 0,
+        "FRUIT": 0
+      },
+      "mode": "consumed",
+      "confirmed": true,
+      "open_blocking_questions": [],
+      "expected_pending_reasons": [],
+      "expected_baseline": 100
+    },
+    {
+      "id": "breakdown_63",
+      "targets": {
+        "PROT": {
+          "min": 1,
+          "max": 1,
+          "weight": 1
+        },
+        "CHO": {
+          "min": 1,
+          "max": 1,
+          "weight": 1
+        },
+        "VEG_A": null,
+        "VEG_B": {
+          "min": 1,
+          "max": 1,
+          "weight": 1
+        },
+        "FAT": {
+          "min": 1,
+          "max": 1,
+          "weight": 1
+        },
+        "FRUIT": null
+      },
+      "observed": {
+        "PROT": 1,
+        "CHO": 2,
+        "VEG_A": 0,
+        "VEG_B": 0.5,
+        "FAT": 1,
+        "FRUIT": 0
+      },
+      "mode": "consumed",
+      "confirmed": true,
+      "open_blocking_questions": [],
+      "expected_pending_reasons": [],
+      "expected_baseline": 63
+    },
+    {
+      "id": "oil_pending",
+      "targets": {
+        "PROT": null,
+        "CHO": null,
+        "VEG_A": null,
+        "VEG_B": null,
+        "FAT": {
+          "min": 1,
+          "max": 1,
+          "weight": 1
+        },
+        "FRUIT": null
+      },
+      "observed": {
+        "PROT": 0,
+        "CHO": 0,
+        "VEG_A": 0,
+        "VEG_B": 0,
+        "FAT": null,
+        "FRUIT": 0
+      },
+      "mode": "consumed",
+      "confirmed": true,
+      "open_blocking_questions": [
+        "OIL_UNKNOWN"
+      ],
+      "expected_pending_reasons": [
+        "missing_blocks",
+        "unresolved_questions"
+      ],
+      "expected_baseline": null
+    },
+    {
+      "id": "no_targets",
+      "targets": {
+        "PROT": null,
+        "CHO": null,
+        "VEG_A": null,
+        "VEG_B": null,
+        "FAT": null,
+        "FRUIT": null
+      },
+      "observed": {
+        "PROT": 0,
+        "CHO": 0,
+        "VEG_A": 0,
+        "VEG_B": 0,
+        "FAT": 0,
+        "FRUIT": 1
+      },
+      "mode": "consumed",
+      "confirmed": true,
+      "open_blocking_questions": [],
+      "expected_pending_reasons": [
+        "no_targets"
+      ],
+      "expected_baseline": null
+    },
+    {
+      "id": "unknown_block",
+      "targets": {
+        "PROT": null,
+        "CHO": {
+          "min": 1,
+          "max": 1,
+          "weight": 1
+        },
+        "VEG_A": null,
+        "VEG_B": null,
+        "FAT": null,
+        "FRUIT": null
+      },
+      "observed": {
+        "PROT": 0,
+        "CHO": null,
+        "VEG_A": 0,
+        "VEG_B": 0,
+        "FAT": 0,
+        "FRUIT": 0
+      },
+      "mode": "consumed",
+      "confirmed": true,
+      "open_blocking_questions": [],
+      "expected_pending_reasons": [
+        "missing_blocks"
+      ],
+      "expected_baseline": null
+    },
+    {
+      "id": "explicit_zero",
+      "targets": {
+        "PROT": null,
+        "CHO": {
+          "min": 0,
+          "max": 0,
+          "weight": 1
+        },
+        "VEG_A": null,
+        "VEG_B": null,
+        "FAT": null,
+        "FRUIT": null
+      },
+      "observed": {
+        "PROT": 0,
+        "CHO": 1,
+        "VEG_A": 0,
+        "VEG_B": 0,
+        "FAT": 0,
+        "FRUIT": 0
+      },
+      "mode": "consumed",
+      "confirmed": true,
+      "open_blocking_questions": [],
+      "expected_pending_reasons": [],
+      "expected_baseline": 0
+    },
+    {
+      "id": "draft",
+      "targets": {
+        "PROT": {
+          "min": 1,
+          "max": 1,
+          "weight": 1
+        },
+        "CHO": null,
+        "VEG_A": null,
+        "VEG_B": null,
+        "FAT": null,
+        "FRUIT": null
+      },
+      "observed": {
+        "PROT": 1,
+        "CHO": 0,
+        "VEG_A": 0,
+        "VEG_B": 0,
+        "FAT": 0,
+        "FRUIT": 0
+      },
+      "mode": "consumed",
+      "confirmed": false,
+      "open_blocking_questions": [],
+      "expected_pending_reasons": [
+        "unconfirmed"
+      ],
+      "expected_baseline": null
+    },
+    {
+      "id": "training_variant",
+      "targets": {
+        "PROT": null,
+        "CHO": {
+          "min": 2,
+          "max": 2,
+          "weight": 1
+        },
+        "VEG_A": null,
+        "VEG_B": null,
+        "FAT": null,
+        "FRUIT": null
+      },
+      "observed": {
+        "PROT": 0,
+        "CHO": 1,
+        "VEG_A": 0,
+        "VEG_B": 0,
+        "FAT": 0,
+        "FRUIT": 0
+      },
+      "mode": "consumed",
+      "confirmed": true,
+      "open_blocking_questions": [],
+      "expected_pending_reasons": [],
+      "expected_baseline": 50
+    }
+  ]
+}
