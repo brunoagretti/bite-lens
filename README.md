@@ -4,7 +4,7 @@ Follow a nutritionist's block-based meal plan from the AI chat you already use.
 
 Bite Lens tracks a meal plan written as blocks (portions of food groups) per meal, with training and rest variants and an editable equivalence table. You log a meal from a chat app through an MCP server, or from a small PWA. Bite Lens asks what it needs to know (hidden oil, container depth, the contents of a composite dish), computes the per-block difference against the meal's target, and adds an AI verdict that is evaluated against human labels. It follows the plan you load. It never prescribes one.
 
-**Status:** milestone M0 in progress. The repository has the backend and PWA scaffolding with health probes, migrations and CI. No domain feature is implemented yet. This is a personal portfolio project built as a proof of concept, not a commercial product, and coding agents write the code under the author's direction ([D25](docs/07-decisions.md#decision-log)).
+**Status:** milestone M0 in progress. The repository has the block engine and REST setup for accounts, plans, training calendars and equivalences, plus the PWA scaffolding. This is a personal portfolio project built as a proof of concept, not a commercial product, and coding agents write the code under the author's direction ([D25](docs/07-decisions.md#decision-log)).
 
 ## Why it is built this way
 
@@ -37,7 +37,7 @@ Measured results will be added here as milestones close ([roadmap](docs/06-roadm
 | [Decisions](docs/07-decisions.md) | Decision log, open questions and risks. The source of truth for scope |
 | [Implementation log](docs/implementation-log.md) | Progress per step and every implementation decision, with alternatives and references |
 | [Operations and privacy](docs/08-operations-and-privacy.md) | Environments, deployment, cost guardrails, retention and data flows |
-| [Contracts](contracts/README.md) | v0.2 reference OpenAPI and synthetic fixtures |
+| [Contracts](contracts/README.md) | Generated OpenAPI and synthetic fixtures |
 
 ## Running locally
 

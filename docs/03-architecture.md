@@ -1,6 +1,6 @@
 # Architecture
 
-Version 0.3, 2026-12-10. Only the M0 scaffolding is implemented: the API skeleton with health probes, migrations, the PWA shell, Docker Compose and CI. Everything else is design.
+Version 0.3, 2026-12-10. The repository implements the M0 scaffolding, block engine and account setup API. The [generated contract](../contracts/openapi.json) lists the live routes.
 
 Bite Lens is a modular monolith in Python: three entrypoints over one set of domain modules, one PostgreSQL database and a minimal online PWA. Scope and stack follow [D08](07-decisions.md#decision-log), [D14](07-decisions.md#decision-log), [D16](07-decisions.md#decision-log) and [D22](07-decisions.md#decision-log). Domain rules are in [domain and scoring](02-domain-and-scoring.md), models and evaluation in [AI and evaluation](05-ai-and-evaluation.md), and deployment, retention and costs in [operations and privacy](08-operations-and-privacy.md).
 
@@ -161,7 +161,6 @@ bite-lens/
     migrations/      Alembic
     tests/
   contracts/         generated OpenAPI contract and synthetic examples
-  scripts/           v0.2 contract validator, replaced at M0
   evals/             evaluation sets, harness and reports
   infra/             Terraform
   docs/

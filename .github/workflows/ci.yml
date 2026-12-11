@@ -80,10 +80,3 @@ jobs:
       - name: Stop the stack
         if: always()
         run: docker compose down --volumes
-
-  # Validates the v0.2 reference contract until M0 replaces it with the generated one.
-  reference-contract:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: python3 scripts/validate_spec.py

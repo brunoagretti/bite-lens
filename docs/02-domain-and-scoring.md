@@ -1,6 +1,6 @@
 # Domain and scoring
 
-Version 0.3, 2026-12-10. Design only, nothing is implemented.
+Version 0.3, 2026-12-10. The block engine and setup API are implemented. The remaining sections describe the design.
 
 The primary unit is the prescribed block per meal. Calories and nutrients are secondary. Bite Lens follows a plan loaded by the user and never prescribes one. Adherence has two layers, a deterministic per-block difference and an AI verdict ([D13](07-decisions.md#decision-log)). Offline logging, push reminders, the weekly PDF report and body composition are out of this design ([Later](06-roadmap.md#later)).
 
@@ -136,7 +136,7 @@ The v0.2 score survives only as a baseline in evaluation, not as a user-facing n
 
 The meal value is `round_half_up(100 * sum(weight * component) / sum(weight))`. Weights start at 1 per prescribed block, and a change requires a new plan version. A `[0, 0]` target participates with normalizer 1. A block without target does not participate. The value exists only when the slot has prescribed blocks, all their amounts are known, no blocking question is open and the meal is confirmed. Otherwise it is `null` with the cause, and an unknown block is never dropped from the denominator.
 
-The eleven synthetic cases in [adherencia-casos.json](../contracts/examples/adherencia-casos.json) cover exact, fractional, excess, range, explicit-zero and training-variant targets, unknown blocks with and without a question, a slot without targets and an unconfirmed draft. [validate_spec.py](../scripts/validate_spec.py) checks their arithmetic.
+The eleven synthetic cases in [adherence-cases.json](../contracts/examples/adherence-cases.json) cover exact, fractional, excess, range, explicit-zero and training-variant targets, unknown blocks with and without a question, a slot without targets and an unconfirmed draft. The backend engine tests check their arithmetic.
 
 ## Remaining today and next meal
 
@@ -162,7 +162,7 @@ Nutrients are computed only when foods, quantities and references allow it: `nut
 
 ## Worked example
 
-Synthetic rest-day lunch from [plan-sintetico.json](../contracts/examples/plan-sintetico.json). The fixtures still use `PT`, `GRASA` and `FRUTA` for `PROT`, `FAT` and `FRUIT` until M0 ([D21](07-decisions.md#decision-log)).
+Synthetic rest-day lunch from [synthetic-plan.json](../contracts/examples/synthetic-plan.json).
 
 | Block | Target | Observed | State | Baseline component |
 |---|---|---|---|---|
@@ -172,7 +172,7 @@ Synthetic rest-day lunch from [plan-sintetico.json](../contracts/examples/plan-s
 | `FAT` | `[1, 1]` | unknown, then 1 | `unknown`, then `within` | 1 after resolution |
 | `VEG_A`, `FRUIT` | `null` | 0 | `not_prescribed` | none |
 
-1. The proposal raises `OIL_UNKNOWN` with `affected_blocks: [FAT]` and `blocking: true`. The user answers "I don't know", so the question stays `unknown` with `resolution: null` ([pregunta-aceite.json](../contracts/examples/pregunta-aceite.json)). The verdict is `pending` with reasons `unresolved_questions` and `missing_blocks`, and the baseline is `null`. The meal could still be confirmed with that pending verdict.
-2. Instead, the user enters `FAT` 1 manually and confirms from `base_revision: 1` with `data_source: manual_blocks`, `evidence: user_estimate` and a `rest` snapshot with rules `blocks-v1`, which creates revision 2 ([confirmacion-manual.json](../contracts/examples/confirmacion-manual.json)). The question keeps `answer_state: unknown` and gains `{kind: manual_blocks, covered_blocks: [FAT], meal_revision: 2}` ([pregunta-resuelta-manual.json](../contracts/examples/pregunta-resuelta-manual.json)).
+1. The proposal raises `OIL_UNKNOWN` with `affected_blocks: [FAT]` and `blocking: true`. The user answers "I don't know", so the question stays `unknown` with `resolution: null`. The verdict is `pending` with reasons `unresolved_questions` and `missing_blocks`, and the baseline is `null`. The meal could still be confirmed with that pending verdict.
+2. Instead, the user enters `FAT` 1 manually and confirms from `base_revision: 1` with `data_source: manual_blocks`, `evidence: user_estimate` and a `rest` snapshot with rules `blocks-v1`, which creates revision 2. The question keeps `answer_state: unknown` and gains `{kind: manual_blocks, covered_blocks: [FAT], meal_revision: 2}`.
 3. Every prescribed block is now known, so the engine computes the facts and the judge is called. The verdict for one doubled `CHO` and half a `VEG_B` is what the M4 labels calibrate.
-4. The baseline is `100 * (1 + 0 + 0.5 + 1) / 4 = 62.5`, rounded half up to 63, the `expected_score` of `desglose_63`. Half-even rounding would give 62, so the rounding mode is part of the contract. The validator checks both the pending state and the value 63.
+4. The baseline is `100 * (1 + 0 + 0.5 + 1) / 4 = 62.5`, rounded half up to 63, the `expected_baseline` of `breakdown_63`. Half-even rounding would give 62, so the rounding mode is part of the contract. The engine tests check the pending reasons and the value 63.
