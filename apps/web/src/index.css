@@ -1,15 +1,83 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@theme inline {
+  --font-sans: system-ui, 'Segoe UI', sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--accent);
+  --color-secondary-foreground: var(--accent-foreground);
+  --color-muted: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-lg: var(--radius);
+}
+
 :root {
   color-scheme: light dark;
-  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
-  line-height: 1.5;
+  --radius: 0.875rem;
+  --background: #f7f7f0;
+  --foreground: #182c26;
+  --card: #ffffff;
+  --primary: #225c49;
+  --primary-foreground: #ffffff;
+  --accent: #e1efe6;
+  --accent-foreground: #214538;
+  --muted-foreground: #495d54;
+  --destructive: #a12530;
+  --border: #ced9d1;
+  --input: #74877c;
+  --ring: #217350;
 }
 
-body {
-  margin: 0;
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #14211d;
+    --foreground: #eff8f2;
+    --card: #1c2c26;
+    --primary: #a3e4bd;
+    --primary-foreground: #14271d;
+    --accent: #2a473b;
+    --accent-foreground: #d0f6de;
+    --muted-foreground: #aec3b8;
+    --destructive: #ffb3b8;
+    --border: #43584e;
+    --input: #849a8f;
+    --ring: #afe7bf;
+  }
 }
 
-main {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 1.5rem 1rem;
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
