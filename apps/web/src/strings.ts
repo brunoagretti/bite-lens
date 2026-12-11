@@ -23,20 +23,11 @@ export const copy = {
     signingOut: 'Cerrando sesión…',
     signOutFailed: 'No pudimos cerrar tu sesión. Volvé a intentar.',
   },
-  today: {
-    title: 'Hoy',
-    description: 'Acá vas a poder consultar los bloques de cada comida y ver qué queda pendiente.',
-  },
-  log: {
-    title: 'Registrar',
-    description: 'Acá vas a poder registrar los bloques de una comida.',
-  },
+  today: { title: 'Hoy' },
+  log: { title: 'Registrar' },
   plan: { title: 'Plan' },
   equivalences: { title: 'Equivalencias' },
-  history: {
-    title: 'Historial',
-    description: 'Acá vas a poder revisar las comidas que registraste.',
-  },
+  history: { title: 'Historial' },
   more: { title: 'Más' },
   settings: { title: 'Configuración' },
   notFound: {

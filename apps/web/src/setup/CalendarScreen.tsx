@@ -52,7 +52,7 @@ function WeeklyPattern({ calendar, onSaved }: { calendar: Schema['CalendarView']
   </form>
 }
 
-function OverrideForm({ day }: { day: Schema['DayVariantView'] }) {
+export function OverrideForm({ day, onSaved }: { day: Schema['DayVariantView']; onSaved?: () => void }) {
   const { setup: { client, write } } = useSession()
   const [savedDay, setSavedDay] = useState(day)
   const [saved, setSaved] = useState(false)
@@ -87,6 +87,7 @@ function OverrideForm({ day }: { day: Schema['DayVariantView'] }) {
       setSaved(true)
       setReview(undefined)
       reset({ choice: updated.overridden ? updated.variant : 'weekly' })
+      onSaved?.()
     } catch (error) {
       if (error instanceof ApiError && error.status === 409 && error.fields.re_evaluate === 'required') {
         try {

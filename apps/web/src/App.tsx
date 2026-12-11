@@ -13,6 +13,11 @@ import { ActivePlanScreen, PlanEditorScreen, PlanVersionScreen } from '@/setup/P
 import { CalendarScreen } from '@/setup/CalendarScreen'
 import { EquivalenceDetailScreen, EquivalenceEditorScreen, EquivalencesScreen } from '@/setup/EquivalenceScreens'
 import { ProfileSettings } from '@/setup/ProfileSettings'
+import { Loading } from '@/setup/SetupUI'
+
+const DayScreen = lazy(() => import('@/logging/DayScreen').then(({ DayScreen }) => ({ default: DayScreen })))
+const LoggingScreen = lazy(() => import('@/logging/LoggingScreen').then(({ LoggingScreen }) => ({ default: LoggingScreen })))
+const MealScreen = lazy(() => import('@/logging/MealScreen').then(({ MealScreen }) => ({ default: MealScreen })))
 
 const DevSignInForm = import.meta.env.DEV
   ? lazy(() => import('@/session/DevSignInForm').then(({ DevSignInForm }) => ({ default: DevSignInForm })))
@@ -108,7 +113,7 @@ function PrivateLayout() {
           </CardContent>
         </Card>
       )}
-      <div hidden={state.expired}><Outlet /></div>
+      <div hidden={state.expired}><Suspense fallback={<Loading />}><Outlet /></Suspense></div>
     </Frame>
   )
 }
@@ -151,20 +156,6 @@ function SectionLink({ to, children }: { to: string; children: ReactNode }) {
       {children}
       <ChevronRight aria-hidden="true" className="size-4 shrink-0" />
     </Link>
-  )
-}
-
-function Placeholder({ title, description, children }: { title: string; description: string; children?: ReactNode }) {
-  return (
-    <div className="grid gap-5">
-      <PageTitle>{title}</PageTitle>
-      <Card>
-        <CardContent className="grid gap-3">
-          <p className="text-muted-foreground">{description}</p>
-          {children}
-        </CardContent>
-      </Card>
-    </div>
   )
 }
 
@@ -235,8 +226,9 @@ export default function App() {
           <Route path="/ingresar" element={<SignInScreen />} />
           <Route element={<PrivateLayout />}>
             <Route index element={<Navigate to="/hoy" replace />} />
-            <Route path="/hoy" element={<Placeholder {...copy.today} />} />
-            <Route path="/registrar" element={<Placeholder {...copy.log} />} />
+            <Route path="/hoy" element={<DayScreen />} />
+            <Route path="/registrar" element={<LoggingScreen />} />
+            <Route path="/comidas/:mealId" element={<MealScreen />} />
             <Route path="/plan" element={<ActivePlanScreen />} />
             <Route path="/plan/nuevo" element={<PlanEditorScreen />} />
             <Route path="/plan/:planId/nueva-version" element={<PlanEditorScreen />} />
@@ -248,7 +240,7 @@ export default function App() {
             <Route path="/plan/equivalencias/:id/nueva-version" element={<EquivalenceEditorScreen />} />
             <Route path="/plan/equivalencias/:id/versiones/:versionId" element={<EquivalenceDetailScreen />} />
             <Route path="/mas" element={<MoreScreen />} />
-            <Route path="/mas/historial" element={<Placeholder {...copy.history} />} />
+            <Route path="/mas/historial" element={<DayScreen history />} />
             <Route path="/mas/configuracion" element={<SettingsScreen />} />
             <Route path="*" element={<NotFound />} />
           </Route>
