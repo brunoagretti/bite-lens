@@ -1,6 +1,6 @@
 # MCP server
 
-Version 0.4, 2026-12-11. The local stdio server (M2) is implemented in [step 07](implementation/07-mcp-local.md). The remote server, OAuth and the M5 tools are design only. Bite Lens exposes its plan, records and engine as an MCP server so the author can query, plan and log meals from the AI chat apps used every day. Decisions D06 to D11 and D20 in the [decision log](07-decisions.md#decision-log) frame this document.
+Version 0.5, 2026-12-11. The local stdio server (M2) is implemented in [step 07](implementation/07-mcp-local.md), and the M5 tools `get_week_summary` and `suggest_next_meal` in [step 08](implementation/08-weekly-and-suggestions.md). The remote server and OAuth are design only. Bite Lens exposes its plan, records and engine as an MCP server so the author can query, plan and log meals from the AI chat apps used every day. Decisions D06 to D11 and D20 in the [decision log](07-decisions.md#decision-log) frame this document.
 
 ## Clients and transport
 
