@@ -35,6 +35,7 @@ Measured results will be added here as milestones close ([roadmap](docs/06-roadm
 | [AI and evaluation](docs/05-ai-and-evaluation.md) | Recognizer, retrieval, judge, datasets and evaluation protocol |
 | [Roadmap](docs/06-roadmap.md) | Milestones M0 to M6 with exit criteria |
 | [Decisions](docs/07-decisions.md) | Decision log, open questions and risks. The source of truth for scope |
+| [Implementation log](docs/implementation-log.md) | Progress per step and every implementation decision, with alternatives and references |
 | [Operations and privacy](docs/08-operations-and-privacy.md) | Environments, deployment, cost guardrails, retention and data flows |
 | [Contracts](contracts/README.md) | v0.2 reference OpenAPI and synthetic fixtures |
 
