@@ -10,6 +10,7 @@ from bitelens.accounts.models import User
 from bitelens.accounts.schemas import AccountView
 from bitelens.audit.service import record_write
 from bitelens.engine.blocks import Block
+from bitelens.engine.difference import Target
 from bitelens.errors import DomainError, ErrorCode
 from bitelens.plans.models import (
     DayOverride,
@@ -309,6 +310,50 @@ def active_plan(db: Session, account: AccountView, on_date: date | None = None) 
         raise DomainError(ErrorCode.NOT_FOUND, "No plan version covers this date")
 
 
+def version_on(db: Session, account: AccountView, day: date) -> PlanVersion | None:
+    """The plan version effective on a local date, inside the caller's transaction."""
+    return db.scalar(
+        select(PlanVersion)
+        .where(PlanVersion.user_id == account.id, PlanVersion.effective_from <= day)
+        .order_by(PlanVersion.effective_from.desc())
+        .limit(1)
+    )
+
+
+def version_slots(db: Session, account: AccountView, version_id: UUID) -> list[MealSlot]:
+    return list(
+        db.scalars(
+            select(MealSlot)
+            .where(MealSlot.user_id == account.id, MealSlot.version_id == version_id)
+            .order_by(MealSlot.position)
+        )
+    )
+
+
+def slot_targets(
+    db: Session, account: AccountView, slot_id: UUID, variant: Variant
+) -> dict[Block, Target | None]:
+    """Targets for one slot and variant. Blocks without a row are not prescribed."""
+    targets: dict[Block, Target | None] = dict.fromkeys(Block)
+    for row in db.scalars(
+        select(SlotTarget).where(
+            SlotTarget.user_id == account.id,
+            SlotTarget.slot_id == slot_id,
+            SlotTarget.variant == variant,
+        )
+    ):
+        targets[Block(row.block)] = Target(row.min, row.max, row.weight)
+    return targets
+
+
+def resolve_day_variant(db: Session, account: AccountView, day: date) -> Variant:
+    """Calendar and override resolution inside the caller's transaction."""
+    override = _override(db, account, day)
+    return resolve_variant(
+        day, _calendar_days(db, account), Variant(override.variant) if override else None
+    )
+
+
 def _calendar_days(db: Session, account: AccountView) -> list[Weekday]:
     row = db.get(TrainingCalendar, account.id)
     return [Weekday(day) for day in row.training_weekdays] if row else []
@@ -380,7 +425,9 @@ def set_day_override(
         else:
             row.variant = command.variant
         db.flush()
-        if on_variant_change is not None and old != result.variant:
+        # The hook runs on every write: a day with records compares against its snapshot,
+        # which can differ from the resolved variant after a calendar change.
+        if on_variant_change is not None:
             on_variant_change(db, account, day, old, result.variant)
         record_write(db, account.id, route, row.id if row else account.id)
         return result

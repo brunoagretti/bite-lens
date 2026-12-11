@@ -5,6 +5,7 @@ from fastapi import APIRouter
 
 from bitelens.api.dependencies import API_PREFIX, Account, AuditRoute, Db, Writer
 from bitelens.api.errors import documented_errors
+from bitelens.meals.service import has_records
 from bitelens.plans import service
 from bitelens.plans.schemas import (
     PlanVersionInput,
@@ -25,7 +26,7 @@ def list_plans(db: Db, account: Account) -> list[PlanView]:
 def create_plan(
     data: PlanVersionInput, db: Db, account: Writer, route: AuditRoute
 ) -> PlanVersionView:
-    return service.create_plan(db, account, data, route=route)
+    return service.create_plan(db, account, data, has_records=has_records, route=route)
 
 
 @router.get("/active", responses=documented_errors(404, 422))
@@ -48,7 +49,7 @@ def append_plan_version(
     account: Writer,
     route: AuditRoute,
 ) -> PlanVersionView:
-    return service.append_version(db, account, plan_id, data, route=route)
+    return service.append_version(db, account, plan_id, data, has_records=has_records, route=route)
 
 
 @router.get("/{plan_id}/versions/{version_id}", responses=documented_errors(404, 422))

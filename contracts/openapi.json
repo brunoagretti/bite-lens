@@ -19,6 +19,13 @@
         "title": "AccountView",
         "type": "object"
       },
+      "AddedOil": {
+        "enum": [
+          "none"
+        ],
+        "title": "AddedOil",
+        "type": "string"
+      },
       "AllergenStatus": {
         "enum": [
           "reviewed",
@@ -26,6 +33,130 @@
         ],
         "title": "AllergenStatus",
         "type": "string"
+      },
+      "AnswerInput": {
+        "additionalProperties": false,
+        "properties": {
+          "consumed_fraction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Fraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "item": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnswerItem"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "question_id": {
+            "format": "uuid",
+            "title": "Question Id",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "answered",
+              "unknown",
+              "skipped"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "required": [
+          "question_id",
+          "state"
+        ],
+        "title": "AnswerInput",
+        "type": "object"
+      },
+      "AnswerItem": {
+        "discriminator": {
+          "mapping": {
+            "blocks": "#/components/schemas/BlocksItem-Input",
+            "equivalence": "#/components/schemas/EquivalenceItem-Input"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/BlocksItem-Input"
+          },
+          {
+            "$ref": "#/components/schemas/EquivalenceItem-Input"
+          }
+        ]
+      },
+      "AnswerState": {
+        "enum": [
+          "unanswered",
+          "answered",
+          "unknown",
+          "skipped"
+        ],
+        "title": "AnswerState",
+        "type": "string"
+      },
+      "AnswersInput": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerInput"
+            },
+            "maxItems": 30,
+            "title": "Answers",
+            "type": "array"
+          },
+          "manual_blocks": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/NonNegativeDecimal-Input"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Known block totals entered by the user. `null` keeps them, `{}` clears them",
+            "title": "Manual Blocks"
+          },
+          "resolve_question_ids": {
+            "description": "Questions answered `unknown` whose blocks the manual totals cover",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 30,
+            "title": "Resolve Question Ids",
+            "type": "array"
+          }
+        },
+        "title": "AnswersInput",
+        "type": "object"
       },
       "Block": {
         "enum": [
@@ -38,6 +169,164 @@
         ],
         "title": "Block",
         "type": "string"
+      },
+      "BlockAmounts": {
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "propertyNames": {
+          "$ref": "#/components/schemas/Block"
+        },
+        "type": "object"
+      },
+      "BlockResultView": {
+        "properties": {
+          "block": {
+            "$ref": "#/components/schemas/Block"
+          },
+          "deficit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deficit"
+          },
+          "excess": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excess"
+          },
+          "observed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed"
+          },
+          "state": {
+            "$ref": "#/components/schemas/BlockState"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TargetView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "block",
+          "target",
+          "observed",
+          "state",
+          "deficit",
+          "excess"
+        ],
+        "title": "BlockResultView",
+        "type": "object"
+      },
+      "BlockState": {
+        "enum": [
+          "not_prescribed",
+          "unknown",
+          "below",
+          "within",
+          "above"
+        ],
+        "title": "BlockState",
+        "type": "string"
+      },
+      "BlocksItem-Input": {
+        "additionalProperties": false,
+        "description": "Block counts: fractions, zero, unknown (`null`) and extras record what happened.",
+        "properties": {
+          "blocks": {
+            "$ref": "#/components/schemas/VectorInput-Input"
+          },
+          "kind": {
+            "const": "blocks",
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ShortText"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "role": {
+            "$ref": "#/components/schemas/ItemRole",
+            "default": "food"
+          }
+        },
+        "required": [
+          "kind",
+          "blocks"
+        ],
+        "title": "BlocksItem",
+        "type": "object"
+      },
+      "BlocksItem-Output": {
+        "additionalProperties": false,
+        "description": "Block counts: fractions, zero, unknown (`null`) and extras record what happened.",
+        "properties": {
+          "blocks": {
+            "$ref": "#/components/schemas/VectorInput-Output"
+          },
+          "kind": {
+            "const": "blocks",
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ShortText"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "role": {
+            "$ref": "#/components/schemas/ItemRole",
+            "default": "food"
+          }
+        },
+        "required": [
+          "kind",
+          "blocks"
+        ],
+        "title": "BlocksItem",
+        "type": "object"
       },
       "CalendarInput": {
         "additionalProperties": false,
@@ -84,6 +373,69 @@
         "title": "CompositeMethod",
         "type": "string"
       },
+      "Container": {
+        "enum": [
+          "plate",
+          "deep"
+        ],
+        "title": "Container",
+        "type": "string"
+      },
+      "CopyDraftInput": {
+        "additionalProperties": false,
+        "description": "Same as yesterday, or as an explicitly chosen earlier date.",
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "slot": {
+            "$ref": "#/components/schemas/SlotKey"
+          },
+          "source_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Date"
+          }
+        },
+        "required": [
+          "date",
+          "slot"
+        ],
+        "title": "CopyDraftInput",
+        "type": "object"
+      },
+      "CoverageView": {
+        "properties": {
+          "complete": {
+            "title": "Complete",
+            "type": "boolean"
+          },
+          "denominator": {
+            "title": "Denominator",
+            "type": "integer"
+          },
+          "numerator": {
+            "title": "Numerator",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "numerator",
+          "denominator",
+          "complete"
+        ],
+        "title": "CoverageView",
+        "type": "object"
+      },
       "CsrfView": {
         "properties": {
           "csrf_token": {
@@ -97,9 +449,124 @@
         "title": "CsrfView",
         "type": "object"
       },
+      "DailyBlockView": {
+        "properties": {
+          "block": {
+            "$ref": "#/components/schemas/Block"
+          },
+          "complete": {
+            "description": "False when a logged slot leaves this block unknown",
+            "title": "Complete",
+            "type": "boolean"
+          },
+          "deficit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Known deficits of logged slots, summed per slot",
+            "title": "Deficit"
+          },
+          "excess": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Known excesses of logged slots, summed per slot",
+            "title": "Excess"
+          },
+          "pending_max": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pending Max"
+          },
+          "pending_min": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Targets of required slots not yet logged",
+            "title": "Pending Min"
+          },
+          "prescribed": {
+            "title": "Prescribed",
+            "type": "boolean"
+          },
+          "remaining_min": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Known deficit plus pending minimum",
+            "title": "Remaining Min"
+          },
+          "unprescribed_contribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Amount logged in slots that do not prescribe this block",
+            "title": "Unprescribed Contribution"
+          }
+        },
+        "required": [
+          "block",
+          "prescribed",
+          "deficit",
+          "excess",
+          "complete",
+          "pending_min",
+          "pending_max",
+          "remaining_min",
+          "unprescribed_contribution"
+        ],
+        "title": "DailyBlockView",
+        "type": "object"
+      },
+      "DataSource": {
+        "enum": [
+          "items",
+          "manual_blocks",
+          "none"
+        ],
+        "title": "DataSource",
+        "type": "string"
+      },
       "DayOverrideInput": {
         "additionalProperties": false,
         "properties": {
+          "re_evaluate": {
+            "default": false,
+            "description": "Confirms re-evaluating the day's confirmed meals when the variant changes",
+            "title": "Re Evaluate",
+            "type": "boolean"
+          },
           "variant": {
             "anyOf": [
               {
@@ -115,6 +582,99 @@
           "variant"
         ],
         "title": "DayOverrideInput",
+        "type": "object"
+      },
+      "DayQuestionView": {
+        "properties": {
+          "meal_id": {
+            "format": "uuid",
+            "title": "Meal Id",
+            "type": "string"
+          },
+          "question": {
+            "$ref": "#/components/schemas/QuestionView"
+          },
+          "slot": {
+            "title": "Slot",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slot",
+          "meal_id",
+          "question"
+        ],
+        "title": "DayQuestionView",
+        "type": "object"
+      },
+      "DayStatusView": {
+        "properties": {
+          "blocks": {
+            "items": {
+              "$ref": "#/components/schemas/DailyBlockView"
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/CoverageView"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "pending_questions": {
+            "items": {
+              "$ref": "#/components/schemas/DayQuestionView"
+            },
+            "title": "Pending Questions",
+            "type": "array"
+          },
+          "plan_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Version Id"
+          },
+          "rules_version": {
+            "title": "Rules Version",
+            "type": "string"
+          },
+          "slots": {
+            "items": {
+              "$ref": "#/components/schemas/SlotStatusView"
+            },
+            "title": "Slots",
+            "type": "array"
+          },
+          "variant": {
+            "$ref": "#/components/schemas/Variant"
+          },
+          "variant_snapshot": {
+            "description": "True once a record froze the day's variant",
+            "title": "Variant Snapshot",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "date",
+          "variant",
+          "variant_snapshot",
+          "plan_version_id",
+          "rules_version",
+          "slots",
+          "blocks",
+          "pending_questions",
+          "coverage"
+        ],
+        "title": "DayStatusView",
         "type": "object"
       },
       "DayVariantView": {
@@ -155,6 +715,382 @@
         "title": "DevLogin",
         "type": "object"
       },
+      "DraftInput": {
+        "additionalProperties": false,
+        "properties": {
+          "added_oil": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AddedOil"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "evidence_note": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Note"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence_type": {
+            "$ref": "#/components/schemas/EvidenceType",
+            "default": "user_entry"
+          },
+          "items": {
+            "$ref": "#/components/schemas/ItemList"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/MealMode",
+            "default": "consumed"
+          },
+          "slot": {
+            "$ref": "#/components/schemas/SlotKey"
+          }
+        },
+        "required": [
+          "date",
+          "slot",
+          "items"
+        ],
+        "title": "DraftInput",
+        "type": "object"
+      },
+      "DraftItemView": {
+        "properties": {
+          "blocks": {
+            "$ref": "#/components/schemas/BlockAmounts"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/EquivalenceUsedView"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "consumed_fraction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consumed Fraction"
+          },
+          "effective": {
+            "$ref": "#/components/schemas/ItemInput-Output",
+            "description": "The item after answers replaced it"
+          },
+          "equivalence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EquivalenceUsedView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "input": {
+            "$ref": "#/components/schemas/ItemInput-Output"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`null` for added oil given as an answer",
+            "title": "Position"
+          },
+          "proposed_blocks": {
+            "$ref": "#/components/schemas/BlockAmounts",
+            "description": "Pending estimate while questions are open"
+          }
+        },
+        "required": [
+          "position",
+          "input",
+          "effective",
+          "equivalence",
+          "candidates",
+          "consumed_fraction",
+          "proposed_blocks",
+          "blocks"
+        ],
+        "title": "DraftItemView",
+        "type": "object"
+      },
+      "DraftStatus": {
+        "enum": [
+          "open",
+          "confirmed"
+        ],
+        "title": "DraftStatus",
+        "type": "string"
+      },
+      "DraftView": {
+        "properties": {
+          "added_oil": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AddedOil"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "added_oil_item": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DraftItemView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "base_meal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Meal Id"
+          },
+          "base_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Revision"
+          },
+          "blocks": {
+            "$ref": "#/components/schemas/BlockAmounts"
+          },
+          "comparison": {
+            "items": {
+              "$ref": "#/components/schemas/BlockResultView"
+            },
+            "title": "Comparison",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "evidence_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Note"
+          },
+          "evidence_type": {
+            "$ref": "#/components/schemas/EvidenceType"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DraftItemView"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "label": {
+            "enum": [
+              "draft",
+              "preview"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "manual_blocks": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/Block"
+            },
+            "title": "Manual Blocks",
+            "type": "object"
+          },
+          "meal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meal Id"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/MealMode"
+          },
+          "origin": {
+            "title": "Origin",
+            "type": "string"
+          },
+          "pending_reasons": {
+            "items": {
+              "$ref": "#/components/schemas/PendingReason"
+            },
+            "title": "Pending Reasons",
+            "type": "array"
+          },
+          "plan_version_id": {
+            "format": "uuid",
+            "title": "Plan Version Id",
+            "type": "string"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionView"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "rules_version": {
+            "title": "Rules Version",
+            "type": "string"
+          },
+          "slot": {
+            "title": "Slot",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DraftStatus"
+          },
+          "variant": {
+            "$ref": "#/components/schemas/Variant"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "status",
+          "date",
+          "slot",
+          "mode",
+          "origin",
+          "evidence_type",
+          "evidence_note",
+          "created_at",
+          "expires_at",
+          "base_meal_id",
+          "base_revision",
+          "meal_id",
+          "plan_version_id",
+          "variant",
+          "rules_version",
+          "added_oil",
+          "items",
+          "added_oil_item",
+          "manual_blocks",
+          "blocks",
+          "comparison",
+          "questions",
+          "pending_reasons"
+        ],
+        "title": "DraftView",
+        "type": "object"
+      },
+      "EditDraftInput": {
+        "additionalProperties": false,
+        "description": "An edit of a confirmed or skipped meal. Without items, the base revision is copied.",
+        "properties": {
+          "added_oil": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AddedOil"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "base_revision": {
+            "minimum": 1.0,
+            "title": "Base Revision",
+            "type": "integer"
+          },
+          "evidence_note": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Note"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence_type": {
+            "$ref": "#/components/schemas/EvidenceType",
+            "default": "user_entry"
+          },
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ItemList"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "base_revision"
+        ],
+        "title": "EditDraftInput",
+        "type": "object"
+      },
       "EquivalenceInput": {
         "additionalProperties": false,
         "properties": {
@@ -165,7 +1101,7 @@
           "blocks": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/VectorInput"
+                "$ref": "#/components/schemas/VectorInput-Input"
               },
               {
                 "type": "null"
@@ -232,6 +1168,104 @@
         "title": "EquivalenceInput",
         "type": "object"
       },
+      "EquivalenceItem-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "container": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Container"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "equivalence_version_id": {
+            "format": "uuid",
+            "title": "Equivalence Version Id",
+            "type": "string"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/QuantityEvidence",
+            "default": "user_estimate"
+          },
+          "kind": {
+            "const": "equivalence",
+            "title": "Kind",
+            "type": "string"
+          },
+          "leftovers": {
+            "default": false,
+            "description": "Part of the served food was left",
+            "title": "Leftovers",
+            "type": "boolean"
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/QuantityInput-Input"
+          },
+          "role": {
+            "$ref": "#/components/schemas/ItemRole",
+            "default": "food"
+          }
+        },
+        "required": [
+          "kind",
+          "equivalence_version_id",
+          "quantity"
+        ],
+        "title": "EquivalenceItem",
+        "type": "object"
+      },
+      "EquivalenceItem-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "container": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Container"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "equivalence_version_id": {
+            "format": "uuid",
+            "title": "Equivalence Version Id",
+            "type": "string"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/QuantityEvidence",
+            "default": "user_estimate"
+          },
+          "kind": {
+            "const": "equivalence",
+            "title": "Kind",
+            "type": "string"
+          },
+          "leftovers": {
+            "default": false,
+            "description": "Part of the served food was left",
+            "title": "Leftovers",
+            "type": "boolean"
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/QuantityInput-Output"
+          },
+          "role": {
+            "$ref": "#/components/schemas/ItemRole",
+            "default": "food"
+          }
+        },
+        "required": [
+          "kind",
+          "equivalence_version_id",
+          "quantity"
+        ],
+        "title": "EquivalenceItem",
+        "type": "object"
+      },
       "EquivalenceRevisionInput": {
         "additionalProperties": false,
         "properties": {
@@ -247,7 +1281,7 @@
           "blocks": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/VectorInput"
+                "$ref": "#/components/schemas/VectorInput-Input"
               },
               {
                 "type": "null"
@@ -387,6 +1421,64 @@
           "blocks"
         ],
         "title": "EquivalenceSummary",
+        "type": "object"
+      },
+      "EquivalenceUsedView": {
+        "properties": {
+          "composite_method": {
+            "$ref": "#/components/schemas/CompositeMethod"
+          },
+          "current": {
+            "description": "False when a newer revision exists or it was archived",
+            "title": "Current",
+            "type": "boolean"
+          },
+          "equivalence_id": {
+            "format": "uuid",
+            "title": "Equivalence Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "preparation": {
+            "title": "Preparation",
+            "type": "string"
+          },
+          "reference_amount": {
+            "title": "Reference Amount",
+            "type": "string"
+          },
+          "reference_unit": {
+            "$ref": "#/components/schemas/ReferenceUnit"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "scaling": {
+            "$ref": "#/components/schemas/Scaling"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version_id",
+          "equivalence_id",
+          "revision",
+          "name",
+          "preparation",
+          "reference_amount",
+          "reference_unit",
+          "scaling",
+          "composite_method",
+          "current"
+        ],
+        "title": "EquivalenceUsedView",
         "type": "object"
       },
       "EquivalenceVersionSummary": {
@@ -606,6 +1698,16 @@
         "title": "ErrorView",
         "type": "object"
       },
+      "EvidenceType": {
+        "enum": [
+          "user_entry",
+          "free_text",
+          "agent_description",
+          "copied"
+        ],
+        "title": "EvidenceType",
+        "type": "string"
+      },
       "ExactDecimal-Input": {
         "anyOf": [
           {
@@ -622,6 +1724,10 @@
         "decimal_places": 12,
         "max_digits": 26,
         "type": "string"
+      },
+      "Fraction": {
+        "$ref": "#/components/schemas/NonNegativeDecimal-Input",
+        "le": 1
       },
       "HTTPValidationError": {
         "properties": {
@@ -713,6 +1819,134 @@
         "title": "IngredientInput",
         "type": "object"
       },
+      "ItemInput-Input": {
+        "discriminator": {
+          "mapping": {
+            "blocks": "#/components/schemas/BlocksItem-Input",
+            "equivalence": "#/components/schemas/EquivalenceItem-Input",
+            "text": "#/components/schemas/TextItem-Input"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/BlocksItem-Input"
+          },
+          {
+            "$ref": "#/components/schemas/EquivalenceItem-Input"
+          },
+          {
+            "$ref": "#/components/schemas/TextItem-Input"
+          }
+        ]
+      },
+      "ItemInput-Output": {
+        "discriminator": {
+          "mapping": {
+            "blocks": "#/components/schemas/BlocksItem-Output",
+            "equivalence": "#/components/schemas/EquivalenceItem-Output",
+            "text": "#/components/schemas/TextItem-Output"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/BlocksItem-Output"
+          },
+          {
+            "$ref": "#/components/schemas/EquivalenceItem-Output"
+          },
+          {
+            "$ref": "#/components/schemas/TextItem-Output"
+          }
+        ]
+      },
+      "ItemList": {
+        "items": {
+          "$ref": "#/components/schemas/ItemInput-Input"
+        },
+        "maxItems": 30,
+        "minItems": 1,
+        "type": "array"
+      },
+      "ItemRole": {
+        "enum": [
+          "food",
+          "added_oil"
+        ],
+        "title": "ItemRole",
+        "type": "string"
+      },
+      "MealMode": {
+        "enum": [
+          "consumed",
+          "before_eating"
+        ],
+        "title": "MealMode",
+        "type": "string"
+      },
+      "MealStatus": {
+        "enum": [
+          "confirmed",
+          "skipped",
+          "deleted"
+        ],
+        "title": "MealStatus",
+        "type": "string"
+      },
+      "MealView": {
+        "properties": {
+          "current_revision": {
+            "title": "Current Revision",
+            "type": "integer"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "origin": {
+            "title": "Origin",
+            "type": "string"
+          },
+          "revisions": {
+            "description": "Edit history, oldest first",
+            "items": {
+              "$ref": "#/components/schemas/RevisionView"
+            },
+            "title": "Revisions",
+            "type": "array"
+          },
+          "slot": {
+            "title": "Slot",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MealStatus"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "slot",
+          "timezone",
+          "status",
+          "origin",
+          "current_revision",
+          "revisions"
+        ],
+        "title": "MealView",
+        "type": "object"
+      },
       "NonNegativeDecimal-Input": {
         "$ref": "#/components/schemas/ExactDecimal-Input",
         "ge": 0
@@ -720,6 +1954,11 @@
       "NonNegativeDecimal-Output": {
         "$ref": "#/components/schemas/ExactDecimal-Output",
         "ge": 0
+      },
+      "Note": {
+        "maxLength": 4000,
+        "minLength": 1,
+        "type": "string"
       },
       "Nutrient": {
         "enum": [
@@ -787,6 +2026,17 @@
           "added"
         ],
         "title": "Oil",
+        "type": "string"
+      },
+      "PendingReason": {
+        "enum": [
+          "unconfirmed",
+          "missing_blocks",
+          "unresolved_questions",
+          "no_targets",
+          "preview"
+        ],
+        "title": "PendingReason",
         "type": "string"
       },
       "PlanSource": {
@@ -1019,6 +2269,226 @@
         "title": "ProfileView",
         "type": "object"
       },
+      "QuantityEvidence": {
+        "enum": [
+          "measured",
+          "user_estimate",
+          "agent_estimate",
+          "model_estimate_reviewed"
+        ],
+        "title": "QuantityEvidence",
+        "type": "string"
+      },
+      "QuantityInput-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/PositiveDecimal-Input"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/ReferenceUnit"
+          }
+        },
+        "required": [
+          "amount",
+          "unit"
+        ],
+        "title": "QuantityInput",
+        "type": "object"
+      },
+      "QuantityInput-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/PositiveDecimal-Output"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/ReferenceUnit"
+          }
+        },
+        "required": [
+          "amount",
+          "unit"
+        ],
+        "title": "QuantityInput",
+        "type": "object"
+      },
+      "QuantityView": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/ReferenceUnit"
+          }
+        },
+        "required": [
+          "amount",
+          "unit"
+        ],
+        "title": "QuantityView",
+        "type": "object"
+      },
+      "QuestionCode": {
+        "enum": [
+          "OIL_UNKNOWN",
+          "DEPTH_UNKNOWN",
+          "HIDDEN_INGREDIENTS",
+          "PREPARATION_UNKNOWN",
+          "PORTION_UNKNOWN",
+          "CONSUMED_AMOUNT",
+          "CLASSIFICATION_AMBIGUOUS",
+          "EQUIVALENCE_MISSING",
+          "OUT_OF_DOMAIN"
+        ],
+        "title": "QuestionCode",
+        "type": "string"
+      },
+      "QuestionView": {
+        "properties": {
+          "affected_blocks": {
+            "items": {
+              "$ref": "#/components/schemas/Block"
+            },
+            "title": "Affected Blocks",
+            "type": "array"
+          },
+          "answer_state": {
+            "$ref": "#/components/schemas/AnswerState"
+          },
+          "answer_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Text"
+          },
+          "blocking": {
+            "title": "Blocking",
+            "type": "boolean"
+          },
+          "code": {
+            "$ref": "#/components/schemas/QuestionCode"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "item_position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Position"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "resolution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResolutionView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "code",
+          "item_position",
+          "affected_blocks",
+          "blocking",
+          "answer_state",
+          "answer_text",
+          "resolution"
+        ],
+        "title": "QuestionView",
+        "type": "object"
+      },
+      "ReEvaluationMealView": {
+        "properties": {
+          "current": {
+            "items": {
+              "$ref": "#/components/schemas/BlockResultView"
+            },
+            "title": "Current",
+            "type": "array"
+          },
+          "current_variant": {
+            "$ref": "#/components/schemas/Variant"
+          },
+          "meal_id": {
+            "format": "uuid",
+            "title": "Meal Id",
+            "type": "string"
+          },
+          "proposed": {
+            "items": {
+              "$ref": "#/components/schemas/BlockResultView"
+            },
+            "title": "Proposed",
+            "type": "array"
+          },
+          "slot": {
+            "title": "Slot",
+            "type": "string"
+          }
+        },
+        "required": [
+          "meal_id",
+          "slot",
+          "current_variant",
+          "current",
+          "proposed"
+        ],
+        "title": "ReEvaluationMealView",
+        "type": "object"
+      },
+      "ReEvaluationPreview": {
+        "properties": {
+          "current_variant": {
+            "$ref": "#/components/schemas/Variant"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "meals": {
+            "items": {
+              "$ref": "#/components/schemas/ReEvaluationMealView"
+            },
+            "title": "Meals",
+            "type": "array"
+          },
+          "proposed_variant": {
+            "$ref": "#/components/schemas/Variant"
+          }
+        },
+        "required": [
+          "date",
+          "current_variant",
+          "proposed_variant",
+          "meals"
+        ],
+        "title": "ReEvaluationPreview",
+        "type": "object"
+      },
       "ReferenceQuantity-Input": {
         "additionalProperties": false,
         "properties": {
@@ -1103,6 +2573,299 @@
         "title": "ReferenceUnit",
         "type": "string"
       },
+      "ResolutionKind": {
+        "enum": [
+          "answer",
+          "manual_blocks",
+          "verified_recipe"
+        ],
+        "title": "ResolutionKind",
+        "type": "string"
+      },
+      "ResolutionView": {
+        "properties": {
+          "actor_id": {
+            "format": "uuid",
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "covered_blocks": {
+            "items": {
+              "$ref": "#/components/schemas/Block"
+            },
+            "title": "Covered Blocks",
+            "type": "array"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ResolutionKind"
+          },
+          "meal_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when a confirmation creates the revision",
+            "title": "Meal Revision"
+          }
+        },
+        "required": [
+          "kind",
+          "covered_blocks",
+          "meal_revision",
+          "actor_id"
+        ],
+        "title": "ResolutionView",
+        "type": "object"
+      },
+      "RevisionItemView": {
+        "properties": {
+          "blocks": {
+            "$ref": "#/components/schemas/BlockAmounts"
+          },
+          "consumed_fraction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consumed Fraction"
+          },
+          "equivalence_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Equivalence Version Id"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuantityEvidence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "enum": [
+              "blocks",
+              "equivalence",
+              "text"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuantityView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "role": {
+            "$ref": "#/components/schemas/ItemRole"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "required": [
+          "position",
+          "kind",
+          "role",
+          "text",
+          "equivalence_version_id",
+          "quantity",
+          "consumed_fraction",
+          "evidence",
+          "blocks"
+        ],
+        "title": "RevisionItemView",
+        "type": "object"
+      },
+      "RevisionReason": {
+        "enum": [
+          "confirm",
+          "skip",
+          "edit",
+          "re_evaluation"
+        ],
+        "title": "RevisionReason",
+        "type": "string"
+      },
+      "RevisionView": {
+        "properties": {
+          "actor_id": {
+            "format": "uuid",
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "blocks": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BlockAmounts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "comparison": {
+            "items": {
+              "$ref": "#/components/schemas/BlockResultView"
+            },
+            "title": "Comparison",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_source": {
+            "$ref": "#/components/schemas/DataSource"
+          },
+          "draft_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Draft Id"
+          },
+          "evidence_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Note"
+          },
+          "evidence_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RevisionItemView"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/MealMode"
+          },
+          "origin": {
+            "title": "Origin",
+            "type": "string"
+          },
+          "plan_version_id": {
+            "format": "uuid",
+            "title": "Plan Version Id",
+            "type": "string"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionView"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/RevisionReason"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "rules_version": {
+            "title": "Rules Version",
+            "type": "string"
+          },
+          "slot_id": {
+            "format": "uuid",
+            "title": "Slot Id",
+            "type": "string"
+          },
+          "variant": {
+            "$ref": "#/components/schemas/Variant"
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VerdictView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "revision",
+          "reason",
+          "created_at",
+          "mode",
+          "data_source",
+          "evidence_type",
+          "evidence_note",
+          "plan_version_id",
+          "slot_id",
+          "variant",
+          "rules_version",
+          "actor_id",
+          "origin",
+          "draft_id",
+          "items",
+          "blocks",
+          "comparison",
+          "questions",
+          "verdict"
+        ],
+        "title": "RevisionView",
+        "type": "object"
+      },
       "Scaling": {
         "enum": [
           "linear",
@@ -1132,6 +2895,134 @@
         "maxLength": 200,
         "minLength": 1,
         "type": "string"
+      },
+      "SimulationInput": {
+        "additionalProperties": false,
+        "properties": {
+          "added_oil": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AddedOil"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "items": {
+            "$ref": "#/components/schemas/ItemList"
+          },
+          "slot": {
+            "$ref": "#/components/schemas/SlotKey"
+          }
+        },
+        "required": [
+          "date",
+          "slot",
+          "items"
+        ],
+        "title": "SimulationInput",
+        "type": "object"
+      },
+      "SimulationView": {
+        "properties": {
+          "blocks": {
+            "$ref": "#/components/schemas/BlockAmounts"
+          },
+          "comparison": {
+            "items": {
+              "$ref": "#/components/schemas/BlockResultView"
+            },
+            "title": "Comparison",
+            "type": "array"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DraftItemView"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "label": {
+            "const": "preview",
+            "default": "preview",
+            "title": "Label",
+            "type": "string"
+          },
+          "pending_reasons": {
+            "items": {
+              "$ref": "#/components/schemas/PendingReason"
+            },
+            "title": "Pending Reasons",
+            "type": "array"
+          },
+          "plan_version_id": {
+            "format": "uuid",
+            "title": "Plan Version Id",
+            "type": "string"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionView"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "rules_version": {
+            "title": "Rules Version",
+            "type": "string"
+          },
+          "slot": {
+            "title": "Slot",
+            "type": "string"
+          },
+          "variant": {
+            "$ref": "#/components/schemas/Variant"
+          }
+        },
+        "required": [
+          "date",
+          "slot",
+          "plan_version_id",
+          "variant",
+          "rules_version",
+          "items",
+          "blocks",
+          "comparison",
+          "questions",
+          "pending_reasons"
+        ],
+        "title": "SimulationView",
+        "type": "object"
+      },
+      "SkipInput": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "slot": {
+            "$ref": "#/components/schemas/SlotKey"
+          }
+        },
+        "required": [
+          "date",
+          "slot"
+        ],
+        "title": "SkipInput",
+        "type": "object"
       },
       "SlotInput": {
         "additionalProperties": false,
@@ -1168,6 +3059,127 @@
           "position"
         ],
         "title": "SlotInput",
+        "type": "object"
+      },
+      "SlotKey": {
+        "pattern": "^[a-z][a-z0-9_]{0,39}$",
+        "type": "string"
+      },
+      "SlotState": {
+        "enum": [
+          "confirmed",
+          "skipped",
+          "without_information",
+          "not_applicable"
+        ],
+        "title": "SlotState",
+        "type": "string"
+      },
+      "SlotStatusView": {
+        "properties": {
+          "comparison": {
+            "items": {
+              "$ref": "#/components/schemas/BlockResultView"
+            },
+            "title": "Comparison",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "local_time": {
+            "format": "time",
+            "title": "Local Time",
+            "type": "string"
+          },
+          "meal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meal Id"
+          },
+          "origin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin"
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
+          "state": {
+            "$ref": "#/components/schemas/SlotState"
+          },
+          "targets": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/TargetView"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/Block"
+            },
+            "title": "Targets",
+            "type": "object"
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VerdictView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "local_time",
+          "required",
+          "state",
+          "meal_id",
+          "revision",
+          "origin",
+          "targets",
+          "comparison",
+          "verdict"
+        ],
+        "title": "SlotStatusView",
         "type": "object"
       },
       "SlotView": {
@@ -1255,6 +3267,29 @@
         "title": "TargetInput",
         "type": "object"
       },
+      "TargetView": {
+        "properties": {
+          "max": {
+            "title": "Max",
+            "type": "string"
+          },
+          "min": {
+            "title": "Min",
+            "type": "string"
+          },
+          "weight": {
+            "title": "Weight",
+            "type": "string"
+          }
+        },
+        "required": [
+          "min",
+          "max",
+          "weight"
+        ],
+        "title": "TargetView",
+        "type": "object"
+      },
       "TargetsBySlot-Input": {
         "additionalProperties": {
           "additionalProperties": {
@@ -1291,6 +3326,132 @@
           },
           "type": "object"
         },
+        "type": "object"
+      },
+      "TextItem-Input": {
+        "additionalProperties": false,
+        "description": "Free text naming one food. The quantity goes in `quantity`, not in the text.",
+        "properties": {
+          "composite": {
+            "default": false,
+            "description": "A dish made of several ingredients",
+            "title": "Composite",
+            "type": "boolean"
+          },
+          "container": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Container"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/QuantityEvidence",
+            "default": "user_estimate"
+          },
+          "kind": {
+            "const": "text",
+            "title": "Kind",
+            "type": "string"
+          },
+          "leftovers": {
+            "default": false,
+            "description": "Part of the served food was left",
+            "title": "Leftovers",
+            "type": "boolean"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuantityInput-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "role": {
+            "$ref": "#/components/schemas/ItemRole",
+            "default": "food"
+          },
+          "text": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "text"
+        ],
+        "title": "TextItem",
+        "type": "object"
+      },
+      "TextItem-Output": {
+        "additionalProperties": false,
+        "description": "Free text naming one food. The quantity goes in `quantity`, not in the text.",
+        "properties": {
+          "composite": {
+            "default": false,
+            "description": "A dish made of several ingredients",
+            "title": "Composite",
+            "type": "boolean"
+          },
+          "container": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Container"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/QuantityEvidence",
+            "default": "user_estimate"
+          },
+          "kind": {
+            "const": "text",
+            "title": "Kind",
+            "type": "string"
+          },
+          "leftovers": {
+            "default": false,
+            "description": "Part of the served food was left",
+            "title": "Leftovers",
+            "type": "boolean"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuantityInput-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "role": {
+            "$ref": "#/components/schemas/ItemRole",
+            "default": "food"
+          },
+          "text": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "text"
+        ],
+        "title": "TextItem",
         "type": "object"
       },
       "ValidationError": {
@@ -1367,7 +3528,7 @@
         "title": "VariantTargets",
         "type": "object"
       },
-      "VectorInput": {
+      "VectorInput-Input": {
         "additionalProperties": {
           "anyOf": [
             {
@@ -1378,6 +3539,89 @@
             }
           ]
         },
+        "type": "object"
+      },
+      "VectorInput-Output": {
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/NonNegativeDecimal-Output"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type": "object"
+      },
+      "VerdictState": {
+        "enum": [
+          "pending",
+          "computing",
+          "failed",
+          "on_plan",
+          "minor_deviation",
+          "off_plan"
+        ],
+        "title": "VerdictState",
+        "type": "string"
+      },
+      "VerdictView": {
+        "properties": {
+          "explanation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explanation"
+          },
+          "model_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Id"
+          },
+          "prompt_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt Version"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/PendingReason"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "rules_version": {
+            "title": "Rules Version",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/VerdictState"
+          }
+        },
+        "required": [
+          "state",
+          "reasons",
+          "rules_version"
+        ],
+        "title": "VerdictView",
         "type": "object"
       },
       "VersionSummary": {
@@ -1451,6 +3695,130 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/days/{date}": {
+      "get": {
+        "operationId": "get_day_status_api_v1_days__date__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "date",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DayStatusView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "BrowserSession": []
+          }
+        ],
+        "summary": "Get Day Status",
+        "tags": [
+          "days"
+        ]
+      }
+    },
+    "/api/v1/days/{date}/re-evaluation": {
+      "get": {
+        "operationId": "preview_re_evaluation_api_v1_days__date__re_evaluation_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "date",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Date",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "variant",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Variant"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReEvaluationPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "BrowserSession": []
+          }
+        ],
+        "summary": "Preview Re Evaluation",
+        "tags": [
+          "days"
+        ]
+      }
+    },
     "/api/v1/days/{date}/variant": {
       "get": {
         "operationId": "get_day_variant_api_v1_days__date__variant_get",
@@ -1571,6 +3939,16 @@
               }
             },
             "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Conflict"
           },
           "422": {
             "content": {
@@ -2223,6 +4601,717 @@
         ]
       }
     },
+    "/api/v1/meal-drafts": {
+      "post": {
+        "operationId": "create_draft_api_v1_meal_drafts_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "title": "X-Csrf-Token",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "BrowserSession": []
+          }
+        ],
+        "summary": "Create Draft",
+        "tags": [
+          "meals"
+        ]
+      }
+    },
+    "/api/v1/meal-drafts/same-as-yesterday": {
+      "post": {
+        "operationId": "copy_draft_api_v1_meal_drafts_same_as_yesterday_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "title": "X-Csrf-Token",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CopyDraftInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "BrowserSession": []
+          }
+        ],
+        "summary": "Copy Draft",
+        "tags": [
+          "meals"
+        ]
+      }
+    },
+    "/api/v1/meal-drafts/{draft_id}": {
+      "get": {
+        "operationId": "get_draft_api_v1_meal_drafts__draft_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "draft_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Draft Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "BrowserSession": []
+          }
+        ],
+        "summary": "Get Draft",
+        "tags": [
+          "meals"
+        ]
+      }
+    },
+    "/api/v1/meal-drafts/{draft_id}/answers": {
+      "post": {
+        "operationId": "answer_questions_api_v1_meal_drafts__draft_id__answers_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "draft_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Draft Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "title": "X-Csrf-Token",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswersInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "BrowserSession": []
+          }
+        ],
+        "summary": "Answer Questions",
+        "tags": [
+          "meals"
+        ]
+      }
+    },
+    "/api/v1/meal-drafts/{draft_id}/confirm": {
+      "post": {
+        "operationId": "confirm_draft_api_v1_meal_drafts__draft_id__confirm_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "draft_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Draft Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Repeating a key with the same request returns the stored result",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "description": "Repeating a key with the same request returns the stored result",
+              "pattern": "^[\\x21-\\x7e]{1,200}$",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "title": "X-Csrf-Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "BrowserSession": []
+          }
+        ],
+        "summary": "Confirm Draft",
+        "tags": [
+          "meals"
+        ]
+      }
+    },
+    "/api/v1/meals/{meal_id}": {
+      "delete": {
+        "operationId": "delete_meal_api_v1_meals__meal_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Meal Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "title": "X-Csrf-Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "BrowserSession": []
+          }
+        ],
+        "summary": "Delete Meal",
+        "tags": [
+          "meals"
+        ]
+      },
+      "get": {
+        "operationId": "get_meal_api_v1_meals__meal_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Meal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "BrowserSession": []
+          }
+        ],
+        "summary": "Get Meal",
+        "tags": [
+          "meals"
+        ]
+      }
+    },
+    "/api/v1/meals/{meal_id}/edits": {
+      "post": {
+        "operationId": "create_edit_draft_api_v1_meals__meal_id__edits_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Meal Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "title": "X-Csrf-Token",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditDraftInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "BrowserSession": []
+          }
+        ],
+        "summary": "Create Edit Draft",
+        "tags": [
+          "meals"
+        ]
+      }
+    },
     "/api/v1/plans": {
       "get": {
         "operationId": "list_plans_api_v1_plans_get",
@@ -2786,6 +5875,202 @@
         "summary": "Update Profile",
         "tags": [
           "profile"
+        ]
+      }
+    },
+    "/api/v1/simulations": {
+      "post": {
+        "operationId": "simulate_api_v1_simulations_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "title": "X-Csrf-Token",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulationInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "BrowserSession": []
+          }
+        ],
+        "summary": "Simulate",
+        "tags": [
+          "meals"
+        ]
+      }
+    },
+    "/api/v1/skips": {
+      "post": {
+        "operationId": "skip_meal_api_v1_skips_post",
+        "parameters": [
+          {
+            "description": "Repeating a key with the same request returns the stored result",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "description": "Repeating a key with the same request returns the stored result",
+              "pattern": "^[\\x21-\\x7e]{1,200}$",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "title": "X-Csrf-Token",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SkipInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "BrowserSession": []
+          }
+        ],
+        "summary": "Skip Meal",
+        "tags": [
+          "meals"
         ]
       }
     },

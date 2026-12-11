@@ -4,12 +4,13 @@
 
 After changing a route or schema, regenerate the contract from `backend/` with `uv run python -m bitelens.openapi`. The backend test suite checks the generated file for drift.
 
-Amounts, block totals and targets use exact decimals. Send decimal values as strings such as `"0.125"` or as JSON integers. Responses use strings for decimals and JSON `null` for unknown values or unprescribed targets. In vectors, omitted blocks default to zero and input `VEG_C` is folded into `CHO`. A recipe derives its vector from pinned ingredient versions. Each ingredient quantity is expressed in that version's reference unit. The recipe reference amount describes the yield for the listed quantities.
+Amounts, block totals and targets use exact decimals. Send decimal values as strings such as `"0.125"` or as JSON integers. Responses use strings for decimals and JSON `null` for unknown values or unprescribed targets. In vectors, omitted blocks default to zero and input `VEG_C` is folded into `CHO`. Meal confirmation and skips require an `Idempotency-Key` header. A recipe derives its vector from pinned ingredient versions. Each ingredient quantity is expressed in that version's reference unit. The recipe reference amount describes the yield for the listed quantities.
 
 | Fixture | Purpose |
 |---|---|
 | [adherence-cases.json](examples/adherence-cases.json) | Block difference, pending verdict reasons and evaluation baseline |
 | [synthetic-plan.json](examples/synthetic-plan.json) | Synthetic plan and weekly calendar used by the engine tests and seed command |
 | [synthetic-equivalences.json](examples/synthetic-equivalences.json) | Synthetic setup commands for the demo account |
+| [variant-re-evaluation.json](examples/variant-re-evaluation.json) | A confirmed lunch re-evaluated after the day's variant changes, with the expected facts of both revisions |
 
 The fixtures contain synthetic test data only. The examples represent no real prescription or nutrition data.

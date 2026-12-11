@@ -1,3 +1,4 @@
+from collections.abc import Iterable
 from datetime import UTC, datetime
 from decimal import localcontext
 from uuid import UUID
@@ -17,6 +18,7 @@ from bitelens.equivalences.models import (
     EquivalenceVersion,
     NutrientValue,
 )
+from bitelens.equivalences.reference import EquivalenceRef
 from bitelens.equivalences.schemas import (
     AllergenStatus,
     CompositeMethod,
@@ -381,6 +383,22 @@ def list_equivalences(
         return [_summary(eq, row) for eq, row in db.execute(stmt)]
 
 
+def _search(
+    db: Session, account: AccountView, query: str, block: Block | None, limit: int
+) -> list[tuple[Equivalence, EquivalenceVersion]]:
+    tsquery = func.plainto_tsquery(cast(SPANISH_SEARCH_CONFIG, REGCONFIG), query)
+    document = EquivalenceVersion.search_document
+    stmt = _current_equivalences(account).where(document.bool_op("@@")(tsquery))
+    if block is not None:
+        stmt = stmt.where(BLOCK_COLUMNS[block] > 0)
+    stmt = stmt.order_by(
+        func.ts_rank_cd(document, tsquery).desc(),
+        EquivalenceVersion.name,
+        Equivalence.id,
+    ).limit(limit)
+    return [(eq, row) for eq, row in db.execute(stmt)]
+
+
 def search_equivalences(
     db: Session,
     account: AccountView,
@@ -389,14 +407,67 @@ def search_equivalences(
 ) -> list[EquivalenceSummary]:
     """Lexical retrieval entrypoint. Hybrid ranking can reuse the scoped candidate query."""
     with db.begin():
-        tsquery = func.plainto_tsquery(cast(SPANISH_SEARCH_CONFIG, REGCONFIG), query)
-        document = EquivalenceVersion.search_document
-        stmt = _current_equivalences(account).where(document.bool_op("@@")(tsquery))
-        if block is not None:
-            stmt = stmt.where(BLOCK_COLUMNS[block] > 0)
-        stmt = stmt.order_by(
-            func.ts_rank_cd(document, tsquery).desc(),
-            EquivalenceVersion.name,
-            Equivalence.id,
-        ).limit(25)
-        return [_summary(eq, row) for eq, row in db.execute(stmt)]
+        return [_summary(eq, row) for eq, row in _search(db, account, query, block, 25)]
+
+
+def match_text(db: Session, account: AccountView, text: str, limit: int) -> list[UUID]:
+    """Version IDs of the best lexical matches for free text, in the caller's transaction."""
+    return [row.id for _, row in _search(db, account, text, None, limit)]
+
+
+def load_refs(db: Session, account: AccountView, ids: Iterable[UUID]) -> dict[UUID, EquivalenceRef]:
+    """Pinned versions owned by the account. A missing or foreign ID is not found."""
+    wanted = set(ids)
+    if not wanted:
+        return {}
+    latest = (
+        select(
+            EquivalenceVersion.equivalence_id,
+            func.max(EquivalenceVersion.revision).label("revision"),
+        )
+        .where(EquivalenceVersion.user_id == account.id)
+        .group_by(EquivalenceVersion.equivalence_id)
+        .subquery()
+    )
+    rows = db.execute(
+        select(EquivalenceVersion, Equivalence.archived_at, latest.c.revision)
+        .join(
+            Equivalence,
+            and_(
+                Equivalence.id == EquivalenceVersion.equivalence_id,
+                Equivalence.user_id == EquivalenceVersion.user_id,
+            ),
+        )
+        .join(latest, latest.c.equivalence_id == EquivalenceVersion.equivalence_id)
+        .where(EquivalenceVersion.user_id == account.id, EquivalenceVersion.id.in_(wanted))
+    )
+    added_oil = set(
+        db.scalars(
+            select(CompositeIngredient.recipe_version_id).where(
+                CompositeIngredient.user_id == account.id,
+                CompositeIngredient.recipe_version_id.in_(wanted),
+                CompositeIngredient.oil == Oil.ADDED,
+            )
+        )
+    )
+    refs = {
+        row.id: EquivalenceRef(
+            version_id=row.id,
+            equivalence_id=row.equivalence_id,
+            revision=row.revision,
+            name=row.name,
+            preparation=row.preparation,
+            reference_amount=row.reference_amount,
+            reference_unit=ReferenceUnit(row.reference_unit),
+            household_mass_g=row.household_mass_g,
+            scaling=Scaling(row.scaling),
+            composite_method=CompositeMethod(row.composite_method),
+            blocks=_blocks(row),
+            added_oil=row.id in added_oil,
+            current=archived_at is None and row.revision == latest_revision,
+        )
+        for row, archived_at, latest_revision in rows
+    }
+    if wanted - refs.keys():
+        raise DomainError(ErrorCode.NOT_FOUND, "Equivalence version not found")
+    return refs
