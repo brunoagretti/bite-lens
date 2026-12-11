@@ -1,0 +1,24 @@
+{
+  "version": "synthetic-retrieval-v1",
+  "equivalences": [
+    {"id": "palta", "name": "Palta", "preparation": "cruda", "block": "FAT"},
+    {"id": "papa_hervida", "name": "Papa", "preparation": "hervida", "block": "CHO"},
+    {"id": "papa_cruda", "name": "Papa", "preparation": "cruda", "block": "CHO"},
+    {"id": "tarta", "name": "Tarta de zapallo", "preparation": "horneada", "block": "VEG_B", "composite": true},
+    {"id": "zapallo", "name": "Zapallo", "preparation": "asado", "block": "VEG_B"},
+    {"id": "choclo", "name": "Choclo", "preparation": "hervido", "block": "CHO"},
+    {"id": "arveja", "name": "Arveja", "preparation": "cocida", "block": "VEG_B"}
+  ],
+  "queries": [
+    {"text": "palta", "gold": "palta"},
+    {"text": "aguacate", "gold": "palta"},
+    {"text": "papa hervida", "gold": "papa_hervida"},
+    {"text": "papa cruda", "gold": "papa_cruda"},
+    {"text": "comí media tarta de calabaza", "gold": "tarta"},
+    {"text": "parece zapallo asado", "gold": "zapallo"},
+    {"text": "choclo", "block": "CHO", "gold": "choclo"},
+    {"text": "arvejas", "block": "VEG_B", "gold": "arveja"},
+    {"text": "merluza", "gold": null},
+    {"text": "agua mineral", "gold": null}
+  ]
+}

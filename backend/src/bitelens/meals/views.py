@@ -268,6 +268,7 @@ def verdict_view(row: Verdict | None) -> VerdictView | None:
         state=VerdictState(row.state),
         reasons=[PendingReason(reason) for reason in row.reasons],
         explanation=row.explanation,
+        error_class=row.error_class,
         prompt_version=row.prompt_version,
         model_id=row.model_id,
         rules_version=row.rules_version,

@@ -15,9 +15,18 @@ Run these from `backend/`, with the database from `compose.yaml` running (`docke
 | Regenerate OpenAPI | `uv run python -m bitelens.openapi` |
 | Seed the local demo after migrating | `BITELENS_ENVIRONMENT=development uv run python -m bitelens.seed` |
 | Run the API | `uv run uvicorn --factory bitelens.api.app:create_app --reload` |
+| Run the worker | `BITELENS_ENVIRONMENT=development uv run python -m bitelens.worker` |
 | Run the local MCP server over stdio | `BITELENS_ENVIRONMENT=development BITELENS_MCP_ACCOUNT=synthetic-demo uv run python -m bitelens.mcp`. See [Using the MCP server](#using-the-mcp-server) |
 
 Configuration comes from environment variables prefixed with `BITELENS_`. `BITELENS_DATABASE_URL` defaults to the local Compose database. Tests create and drop their own database on the same server.
+
+## Worker and judge
+
+The worker processes verdict and embedding jobs from the same database as the API and MCP server. Its verdicts are available through the existing meal and day reads. Use `POST /api/v1/meals/{meal_id}/verdict/retry` or the MCP `retry_verdict` tool to request a failed verdict again.
+
+Development uses the fake judge by default, and the test environment always uses it. To enable the Anthropic adapter in a worker, set `BITELENS_JUDGE_PROVIDER=anthropic`, `BITELENS_ANTHROPIC_API_KEY`, `BITELENS_ANTHROPIC_MODEL_ID` and the per-million-token prices `BITELENS_ANTHROPIC_INPUT_USD_PER_MILLION` and `BITELENS_ANTHROPIC_OUTPUT_USD_PER_MILLION`. Set these in the worker environment.
+
+See [step 09 decisions](../docs/implementation/09-worker-judge-retrieval.md) and [synthetic evaluation](../evals/README.md).
 
 ## Development sign-in
 
@@ -33,7 +42,7 @@ For local HTTP use `localhost` or `127.0.0.1` consistently. HTTPS uses the `__Ho
 
 Before connecting a client, start the database and apply migrations (`docker compose up -d --wait` from the repository root, or `uv run alembic upgrade head`), then seed the demo account with `BITELENS_ENVIRONMENT=development uv run python -m bitelens.seed`. Replace `/path/to/bite-lens` below with the absolute path of your checkout. Clients that do not inherit your shell's `PATH`, such as Claude Desktop, need the absolute path of `uv` (`which uv`) as the command.
 
-Records saved through MCP carry the origin `mcp:<client>`, taken from the name the client reports, and appear in the PWA with it. The tools are `get_plan`, `get_day_status`, `get_week_summary`, `get_meal`, `search_equivalences`, `suggest_next_meal`, `propose_meal`, `answer_meal_questions`, `confirm_meal`, `simulate_meal` and `skip_meal`. Resources are `bitelens://plan/current`, `bitelens://equivalences` and `bitelens://day/{date}`, and prompts are `log_meal`, `plan_next_meal` and `weekly_review`. Agents cannot change the plan, targets or equivalences, edit confirmed meals or delete anything ([D09](../docs/07-decisions.md#decision-log)).
+Records saved through MCP carry the origin `mcp:<client>`, taken from the name the client reports, and appear in the PWA with it. The tools are `get_plan`, `get_day_status`, `get_week_summary`, `get_meal`, `search_equivalences`, `suggest_next_meal`, `propose_meal`, `answer_meal_questions`, `confirm_meal`, `simulate_meal`, `retry_verdict` and `skip_meal`. Resources are `bitelens://plan/current`, `bitelens://equivalences` and `bitelens://day/{date}`, and prompts are `log_meal`, `plan_next_meal` and `weekly_review`. Agents cannot change the plan, targets or equivalences, edit confirmed meals or delete anything ([D09](../docs/07-decisions.md#decision-log)).
 
 ### Claude Code
 

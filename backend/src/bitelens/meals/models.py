@@ -238,6 +238,13 @@ class Verdict(Base):
             ["meal_revisions.user_id", "meal_revisions.id"],
             ondelete="CASCADE",
         ),
+        ForeignKeyConstraint(
+            ["user_id", "model_call_id"],
+            ["model_calls.user_id", "model_calls.id"],
+            name="fk_verdicts_model_call",
+            deferrable=True,
+            initially="DEFERRED",
+        ),
         UniqueConstraint("user_id", "revision_id", name="uq_verdicts_owner_revision"),
     )
 
@@ -247,6 +254,10 @@ class Verdict(Base):
     state: Mapped[str] = mapped_column(String(16))
     reasons: Mapped[list[str]] = mapped_column(ARRAY(String(24)))
     explanation: Mapped[str | None]
+    result_label: Mapped[str | None] = mapped_column(String(16))
+    error_class: Mapped[str | None] = mapped_column(String(32))
+    input_snapshot: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    model_call_id: Mapped[UUID | None]
     prompt_version: Mapped[str | None] = mapped_column(String(64))
     model_id: Mapped[str | None] = mapped_column(String(128))
     rules_version: Mapped[str] = mapped_column(String(32))

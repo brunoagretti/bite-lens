@@ -14,7 +14,7 @@ from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from bitelens.accounts.schemas import AccountView
@@ -25,6 +25,7 @@ from bitelens.equivalences.reference import EquivalenceRef
 from bitelens.equivalences.schemas import ReferenceUnit
 from bitelens.equivalences.service import load_refs, match_text
 from bitelens.errors import DomainError, ErrorCode
+from bitelens.jobs.queue import cancel_verdict_jobs
 from bitelens.meals.context import SlotContext
 from bitelens.meals.evaluation import (
     Evaluation,
@@ -881,9 +882,61 @@ def delete_meal(
     with db.begin():
         meal = _load_meal(db, account, ident, lock=True)
         if meal.status != MealStatus.DELETED:
+            revisions = select(MealRevision.id).where(
+                MealRevision.user_id == account.id,
+                MealRevision.meal_id == meal.id,
+            )
+            cancel_verdict_jobs(db, account.id, revisions)
+            db.execute(
+                update(Verdict)
+                .where(
+                    Verdict.user_id == account.id,
+                    Verdict.revision_id.in_(revisions),
+                    Verdict.state == VerdictState.COMPUTING,
+                )
+                .values(state=VerdictState.STALE)
+            )
             meal.status = MealStatus.DELETED
             meal.updated_at = datetime.now(UTC)
             record_write(db, account.id, route, meal.id)
+
+
+def retry_verdict(
+    db: Session,
+    account: AccountView,
+    ident: UUID,
+    *,
+    route: str | None = None,
+) -> MealView:
+    with db.begin():
+        meal = _load_meal(db, account, ident, lock=True)
+        if meal.status != MealStatus.CONFIRMED:
+            raise DomainError(ErrorCode.CONFLICT, "Only confirmed meals can be judged")
+        verdict = db.scalar(
+            select(Verdict)
+            .join(
+                MealRevision,
+                (MealRevision.user_id == Verdict.user_id)
+                & (MealRevision.id == Verdict.revision_id),
+            )
+            .where(
+                Verdict.user_id == account.id,
+                MealRevision.meal_id == meal.id,
+                MealRevision.revision == meal.current_revision,
+            )
+        )
+        if verdict is None or verdict.state not in {VerdictState.FAILED, VerdictState.COMPUTING}:
+            raise DomainError(ErrorCode.CONFLICT, "Only a failed verdict can be retried")
+        if verdict.state == VerdictState.FAILED:
+            verdict.state = VerdictState.COMPUTING
+            verdict.error_class = None
+            verdict.model_id = None
+            verdict.prompt_version = None
+            verdict.model_call_id = None
+            verdict.input_snapshot = None
+            request_verdict(db, account.id, verdict.revision_id)
+            record_write(db, account.id, route, meal.id, verdict.revision_id)
+        return meal_view(db, account, meal)
 
 
 def get_meal(db: Session, account: AccountView, ident: UUID) -> MealView:

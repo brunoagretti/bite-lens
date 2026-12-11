@@ -218,6 +218,7 @@ class VerdictState(StrEnum):
     PENDING = "pending"
     COMPUTING = "computing"
     FAILED = "failed"
+    STALE = "stale"
     ON_PLAN = "on_plan"
     MINOR_DEVIATION = "minor_deviation"
     OFF_PLAN = "off_plan"
@@ -288,6 +289,7 @@ class VerdictView(BaseModel):
     state: VerdictState
     reasons: list[PendingReason]
     explanation: str | None = None
+    error_class: str | None = None
     prompt_version: str | None = None
     model_id: str | None = None
     rules_version: str

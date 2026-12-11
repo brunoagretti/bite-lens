@@ -77,6 +77,15 @@ def get_meal(meal_id: UUID, db: Db, account: Account) -> MealView:
 
 
 @router.post(
+    "/meals/{meal_id}/verdict/retry",
+    status_code=202,
+    responses=documented_errors(403, 404, 409, 422),
+)
+def retry_verdict(meal_id: UUID, db: Db, account: Writer, route: AuditRoute) -> MealView:
+    return service.retry_verdict(db, account, meal_id, route=route)
+
+
+@router.post(
     "/meals/{meal_id}/edits", status_code=201, responses=documented_errors(403, 404, 409, 422)
 )
 def create_edit_draft(

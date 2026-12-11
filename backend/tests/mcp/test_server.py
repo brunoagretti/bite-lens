@@ -26,7 +26,13 @@ READ_TOOLS = {
     "simulate_meal",
     "suggest_next_meal",
 }
-WRITE_TOOLS = {"propose_meal", "answer_meal_questions", "confirm_meal", "skip_meal"}
+WRITE_TOOLS = {
+    "propose_meal",
+    "answer_meal_questions",
+    "confirm_meal",
+    "skip_meal",
+    "retry_verdict",
+}
 
 
 @pytest.mark.parametrize(
@@ -76,7 +82,7 @@ async def test_tools_follow_the_write_policy(mcp_client: ClientFactory) -> None:
         assert annotations.read_only_hint is (name in READ_TOOLS)
         if name in WRITE_TOOLS:
             assert annotations.destructive_hint is False
-            assert annotations.idempotent_hint is (name != "propose_meal")
+            assert annotations.idempotent_hint is (name not in {"propose_meal", "retry_verdict"})
         assert tool.output_schema is not None
         assert tool.description
     assert "explicit yes" in (tools["confirm_meal"].description or "")
