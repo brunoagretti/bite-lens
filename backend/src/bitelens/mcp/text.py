@@ -19,6 +19,12 @@ from bitelens.meals.schemas import (
     VerdictView,
 )
 from bitelens.questions.policy import AnswerState
+from bitelens.summaries.schemas import (
+    NextMealSuggestionsView,
+    SuggestionView,
+    WeekBlockView,
+    WeekSummaryView,
+)
 
 APPROVAL = (
     "Before confirm_meal: show the user these per-block facts and their answers, "
@@ -221,3 +227,96 @@ def search_text(view: EquivalenceSearchView) -> str:
     return "\n".join(
         [f"Equivalences for {view.query!r}, best first:", *map(match_line, view.results)]
     )
+
+
+def tendency_line(row: WeekBlockView) -> str | None:
+    if not row.prescribed:
+        contribution = row.unprescribed_contribution
+        if contribution is not None and not contribution:
+            return None
+        return f"- {row.block}: {number(contribution)} logged where not prescribed"
+    unknown = f", unknown in {row.unknown}" if row.unknown else ""
+    return (
+        f"- {row.block}: {row.evaluable} evaluable meals (below {row.below}, within "
+        f"{row.within}, above {row.above}){unknown}; deficit {number(row.deficit)}, "
+        f"excess {number(row.excess)}"
+    )
+
+
+def week_text(view: WeekSummaryView) -> str:
+    coverage = view.coverage
+    through = f" through {coverage.through}" if coverage.through else ""
+    lines = [
+        f"Week {view.start_date} to {view.end_date} ({view.timezone}). Coverage "
+        f"{coverage.numerator} of {coverage.denominator} slots{through}: "
+        f"{coverage.days_complete} complete days, {coverage.days_partial} partial, "
+        f"{coverage.days_without_information} without information. "
+        f"{coverage.evaluable_meals} evaluable meals.",
+        "Days:",
+    ]
+    for day in view.days:
+        today = ", today (in progress)" if day.in_progress else ""
+        lines.append(
+            f"- {day.date} ({day.variant}): {day.state}, coverage {day.coverage.numerator} "
+            f"of {day.coverage.denominator}{today}"
+        )
+    lines.append("Per-block tendencies of confirmed meals, deficit and excess summed per meal:")
+    lines.extend(line for row in view.blocks if (line := tendency_line(row)) is not None)
+    rule = view.pattern_rule
+    lines.append(
+        f"Patterns (at least {rule.min_evaluable} evaluable meals in a slot and "
+        f"{rule.min_occurrences} in the same direction):"
+    )
+    lines.extend(
+        f"- {pattern.statement}: {', '.join(map(str, pattern.dates))}" for pattern in view.patterns
+    )
+    if not view.patterns:
+        lines.append("- none")
+    counts = [f"{state} {count}" for state, count in view.verdicts.items() if count]
+    lines.append(f"Verdicts: {', '.join(counts) or 'none'}.")
+    lines.extend(
+        questions(
+            (entry.question for entry in view.pending_questions),
+            "Pending questions:",
+            "No pending questions.",
+        )
+    )
+    return "\n".join(lines)
+
+
+def option_lines(option: SuggestionView) -> list[str]:
+    lines = [f"Option {option.rank}: {option.reason}"]
+    for item in option.items:
+        quantity = item.item.quantity
+        recipe = ", saved recipe" if item.recipe else ""
+        allergens = ", allergens not reviewed" if item.allergen_status == "unknown" else ""
+        lines.append(
+            f"  - {item.name} ({item.preparation}{recipe}{allergens}) "
+            f"[{item.item.equivalence_version_id}]: {number(quantity.amount)} {quantity.unit} "
+            f"= {blocks_text(item.blocks)}"
+        )
+    lines.extend(f"  {line}" for line in facts(option.comparison))
+    return lines
+
+
+def suggestions_text(view: NextMealSuggestionsView) -> str:
+    prescribed = [
+        f"{block} {target(value).removeprefix('target ')}"
+        for block, value in view.targets.items()
+        if value is not None
+    ]
+    lines = [
+        f"Suggestions for {view.slot} on {view.date}, {view.variant} variant. Each option was "
+        "checked by the engine against the slot's own target and assumes no oil added beyond "
+        "its items. Nothing is saved.",
+        f"Slot targets: {', '.join(prescribed) or 'none'}.",
+        "Earlier differences of the day, shown apart (they never change these targets):",
+    ]
+    lines.extend(line for row in view.accumulated if (line := daily_line(row)) is not None)
+    for option in view.options:
+        lines.extend(option_lines(option))
+    if not view.options:
+        lines.append("No option fits the slot target with the current equivalences.")
+    if view.uncovered_blocks:
+        lines.append(f"No equivalence adds {', '.join(view.uncovered_blocks)} within the target.")
+    return "\n".join(lines)

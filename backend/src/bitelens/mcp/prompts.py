@@ -32,26 +32,33 @@ def plan_next_meal_text(date: str = "", slot: str = "") -> str:
     which = f" for the {slot} slot" if slot else " for my next slot"
     return f"""Help me plan what to eat{which}{when} with Bite Lens.
 
-1. Call get_day_status to see the logged slots and the remaining blocks.
-2. Call get_plan for the slot's targets.
-3. Build two or three options from my equivalences (search_equivalences) that cover the \
-remaining blocks within the slot target.
-4. Check each option with simulate_meal and show me its per-block facts.
+1. Call suggest_next_meal with the date and, if I named one, the slot. Its options come only \
+from my own equivalences and saved recipes, and the engine already checked each one against \
+the slot's own target.
+2. Show me up to three options with their quantities, per-block facts and the blocks still \
+below target. Mention entries whose allergens were not reviewed.
+3. The day's earlier differences are shown apart. Never move them onto this slot: an earlier \
+excess does not lower this target, and an earlier deficit does not raise it.
+4. If I want to change an option, check the new plate with simulate_meal and show me its \
+per-block facts. Never present a dish or recipe that is not in my equivalence table.
 5. Do not log anything. If I choose an option and eat it, we log it with the log_meal steps.
 
 {NO_ADVICE}"""
 
 
 def weekly_review_text(start_date: str = "") -> str:
-    start = start_date or "seven days ago"
-    return f"""Review my week in Bite Lens, starting {start}.
+    start = f"the week starting Monday {start_date}" if start_date else "the current week"
+    argument = f" with start_date {start_date}" if start_date else ""
+    return f"""Review {start} in Bite Lens.
 
-1. Call get_day_status for each of the seven days.
-2. Summarize coverage as numerator and denominator per day and for the week.
-3. Describe per-block tendencies: deficits and excesses summed per slot, and blocks left \
-incomplete by unknown answers.
-4. List pending questions and the distribution of verdict states.
-5. Point out patterns only when they repeat on several days, with the days they come from.
+1. Call get_week_summary{argument}.
+2. Summarize coverage as numerator and denominator per day and for the week. Name partial \
+days and days without information as such: a slot without a record is not zero intake.
+3. Describe per-block tendencies per slot: deficits and excesses summed per meal, never \
+netted, and blocks left unknown.
+4. List only the patterns the summary returns, each with its count, denominator and dates. \
+Do not suggest causes.
+5. List pending questions and the distribution of verdict states.
 
 {NO_ADVICE}"""
 
@@ -65,10 +72,10 @@ def register_prompts(server: MCPServer) -> None:
     server.prompt(
         name="plan_next_meal",
         title="Plan the next meal",
-        description="Suggest options for the remaining blocks, checked with simulate_meal.",
+        description="Options for the next slot from your equivalences, checked by the engine.",
     )(plan_next_meal_text)
     server.prompt(
         name="weekly_review",
         title="Weekly review",
-        description="Coverage, block tendencies and pending questions for a week, without advice.",
+        description="Coverage, block tendencies and patterns for a week, without advice.",
     )(weekly_review_text)

@@ -13,6 +13,7 @@ class ToolErrorCode(StrEnum):
     NO_PLAN = "no_plan"
     SLOT_NOT_IN_PLAN = "slot_not_in_plan"
     SLOT_TAKEN = "slot_taken"
+    NO_OPEN_SLOT = "no_open_slot"
     FUTURE_DATE = "future_date"
     DRAFT_NOT_FOUND = "draft_not_found"
     DRAFT_EXPIRED = "draft_expired"
@@ -37,6 +38,9 @@ HINTS: dict[ToolErrorCode, str] = {
     ToolErrorCode.SLOT_NOT_IN_PLAN: "Call get_plan for the slot keys of this date.",
     ToolErrorCode.SLOT_TAKEN: (
         "The slot already has a meal. Call get_day_status to see it. Edits happen in the PWA."
+    ),
+    ToolErrorCode.NO_OPEN_SLOT: (
+        "Every required slot of this date has a record. Pass a slot or another date."
     ),
     ToolErrorCode.FUTURE_DATE: "Meals are recorded for today or earlier dates only.",
     ToolErrorCode.DRAFT_NOT_FOUND: "Call propose_meal to start a new draft.",
@@ -73,6 +77,7 @@ FIELD_CODES: dict[tuple[str, str], ToolErrorCode] = {
     ("date", "future"): ToolErrorCode.FUTURE_DATE,
     ("slot", "not_in_plan"): ToolErrorCode.SLOT_NOT_IN_PLAN,
     ("slot", "taken"): ToolErrorCode.SLOT_TAKEN,
+    ("slot", "none_open"): ToolErrorCode.NO_OPEN_SLOT,
     ("draft", "not_found"): ToolErrorCode.DRAFT_NOT_FOUND,
     ("draft", "expired"): ToolErrorCode.DRAFT_EXPIRED,
     ("draft", "confirmed"): ToolErrorCode.DRAFT_ALREADY_CONFIRMED,

@@ -40,6 +40,9 @@ from bitelens.meals.schemas import (
 from bitelens.questions.policy import AnswerState
 from bitelens.schemas import NonNegativeDecimal
 from bitelens.summaries.day import day_status
+from bitelens.summaries.schemas import NextMealSuggestionsView, WeekSummaryView
+from bitelens.summaries.suggestions import DEFAULT_OPTIONS, MAX_OPTIONS, next_meal_suggestions
+from bitelens.summaries.week import monday_of, week_summary
 from bitelens.verdict.pending import MealMode
 
 READ = ToolAnnotations(read_only_hint=True, open_world_hint=False)
@@ -165,6 +168,82 @@ def register_tools(server: MCPServer, runtime: Runtime) -> None:
             return Reply(view, text.day_text(view), ids)
 
         return runtime.call("get_day_status", origin_of(ctx), work)
+
+    @server.tool(
+        title="Get the week summary",
+        annotations=READ,
+        description=(
+            "Monday to Sunday: coverage with numerator and denominator per day and for the "
+            "week, per-block tendencies per slot (deficit and excess summed per meal, never "
+            "netted), patterns that meet the threshold with their count, denominator and dates, "
+            "verdict states and pending questions. It only counts and sums: a slot without a "
+            "record is never zero intake, and days after today are not counted."
+        ),
+    )
+    def get_week_summary(
+        ctx: Context,
+        start_date: Annotated[
+            datetime.date | None,
+            Field(description="The week's Monday as YYYY-MM-DD. Defaults to the current week"),
+        ] = None,
+    ) -> Annotated[CallToolResult, WeekSummaryView]:
+        def work(db: Session, account: AccountView, origin: str) -> Reply:
+            start = start_date or monday_of(meals.local_today(account))
+            view = week_summary(db, account, start)
+            plans = {day.plan_version_id for day in view.days if day.plan_version_id is not None}
+            ids = [
+                slot.meal_id for day in view.days for slot in day.slots if slot.meal_id is not None
+            ]
+            return Reply(view, text.week_text(view), [*sorted(plans, key=str), *ids])
+
+        return runtime.call("get_week_summary", origin_of(ctx), work)
+
+    @server.tool(
+        title="Suggest the next meal",
+        annotations=READ,
+        description=(
+            "Options for one slot built only from the user's own equivalences and saved "
+            "recipes, each with quantities, a reason and the blocks still below target, and each "
+            "checked by the engine against the slot's own target. Saves nothing. The day's "
+            "earlier differences are shown apart and never change the target. Options assume "
+            "no oil is added beyond the listed items. Present them as options from the user's "
+            "table, never as advice, and never add dishes that are not in the result."
+        ),
+    )
+    def suggest_next_meal(
+        ctx: Context,
+        date: DateArg = None,
+        slot: Annotated[
+            SlotKey | None,
+            Field(description="Slot key. Defaults to the first required slot without a record"),
+        ] = None,
+        limit: Annotated[
+            int, Field(ge=1, le=MAX_OPTIONS, description="How many options to return")
+        ] = DEFAULT_OPTIONS,
+        exclude_equivalence_ids: Annotated[
+            list[UUID] | None,
+            Field(
+                max_length=50,
+                description="Equivalence IDs to leave out, such as foods the user does not have",
+            ),
+        ] = None,
+    ) -> Annotated[CallToolResult, NextMealSuggestionsView]:
+        def work(db: Session, account: AccountView, origin: str) -> Reply:
+            view = next_meal_suggestions(
+                db,
+                account,
+                reads.day_or_today(account, date),
+                slot,
+                limit=limit,
+                exclude=exclude_equivalence_ids or (),
+            )
+            ids = [view.plan_version_id]
+            ids.extend(
+                item.item.equivalence_version_id for option in view.options for item in option.items
+            )
+            return Reply(view, text.suggestions_text(view), list(dict.fromkeys(ids)))
+
+        return runtime.call("suggest_next_meal", origin_of(ctx), work)
 
     @server.tool(
         title="Get a meal",
