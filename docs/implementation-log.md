@@ -33,8 +33,8 @@ Decision IDs are `S<step>-<number>`, for example `S02-04`. A later decision that
 | [04](implementation/04-pwa-foundation.md) | M1 | PWA foundation: routing, Tailwind and shadcn/ui, session, manifest, API layer | Merged, [#3](https://github.com/brunoagretti/bite-lens/pull/3) |
 | [05](implementation/05-pwa-plan-equivalences.md) | M1 | PWA: generated API client, plan setup, training calendar and equivalence screens | Merged, [#6](https://github.com/brunoagretti/bite-lens/pull/6) |
 | 06 | M1 | PWA: day view, manual logging, questions, history and editing | In progress |
-| 07 | M2 | Local MCP server over stdio with tools, resources, prompts and audit | In progress |
-| 08 | M5 | Weekly summary, patterns and next-meal suggestions, over the API and MCP | Pending |
+| [07](implementation/07-mcp-local.md) | M2 | Local MCP server over stdio with tools, resources, prompts and audit | Merged, [#7](https://github.com/brunoagretti/bite-lens/pull/7). Manual check with the MCP Inspector and a real client still pending |
+| 08 | M5 | Weekly summary, patterns and next-meal suggestions, over the API and MCP | In progress |
 | 09 | M4 | Worker with the jobs table, judge interface with a fake provider, retrieval scaffolding | Pending |
 
 Out of scope for the autonomous run, because they need accounts, credentials or spending: the identity provider and remote MCP (M3), AWS deployment (M3), real model calls and their evaluation runs (M4), and own-use validation (M6).
