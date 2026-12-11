@@ -64,6 +64,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      - run: node scripts/check-build.mjs
 
   compose:
     runs-on: ubuntu-24.04
