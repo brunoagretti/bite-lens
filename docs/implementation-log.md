@@ -34,8 +34,8 @@ Decision IDs are `S<step>-<number>`, for example `S02-04`. A later decision that
 | [05](implementation/05-pwa-plan-equivalences.md) | M1 | PWA: generated API client, plan setup, training calendar and equivalence screens | Merged, [#6](https://github.com/brunoagretti/bite-lens/pull/6) |
 | [06](implementation/06-pwa-logging.md) | M1 | PWA: day view, manual logging, questions, history and editing | Merged, [#8](https://github.com/brunoagretti/bite-lens/pull/8). Check on a physical phone still pending |
 | [07](implementation/07-mcp-local.md) | M2 | Local MCP server over stdio with tools, resources, prompts and audit | Merged, [#7](https://github.com/brunoagretti/bite-lens/pull/7). Manual check with the MCP Inspector and a real client still pending |
-| [08](implementation/08-weekly-and-suggestions.md) | M5 | Weekly summary, patterns and next-meal suggestions, over the API and MCP | Merged, [#9](https://github.com/brunoagretti/bite-lens/pull/9). The PWA screens for the week and suggestions are not built yet |
-| 09 | M4 | Worker with the jobs table, judge interface with a fake provider, retrieval scaffolding | In progress |
-| 10 | M5 | PWA: weekly summary, patterns and next-meal suggestions | In progress |
+| [08](implementation/08-weekly-and-suggestions.md) | M5 | Weekly summary, patterns and next-meal suggestions, over the API and MCP | Merged, [#9](https://github.com/brunoagretti/bite-lens/pull/9) |
+| [09](implementation/09-worker-judge-retrieval.md) | M4 | Verdict worker, judge adapters and hybrid retrieval | Merged, [#10](https://github.com/brunoagretti/bite-lens/pull/10) |
+| [10](implementation/10-pwa-weekly-insights.md) | M5 | PWA: weekly summary, patterns and next-meal suggestions | Implemented in the step 10 branch |
 
 Out of scope for the autonomous run, because they need accounts, credentials or spending: the identity provider and remote MCP (M3), AWS deployment (M3), real model calls and their evaluation runs (M4), and own-use validation (M6).

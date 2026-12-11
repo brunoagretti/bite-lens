@@ -8,6 +8,11 @@ export const slotStates = {
 } satisfies Record<Schema['SlotState'], string>
 
 
+export const verdictStates = {
+  pending: 'Pendiente', computing: 'En preparación', failed: 'No disponible', stale: 'Desactualizado',
+  on_plan: 'Dentro del plan', minor_deviation: 'Diferencia leve', off_plan: 'Fuera del plan',
+} satisfies Record<Schema['VerdictState'], string>
+
 export function amount(value: string | null) {
   return value === null ? 'Desconocido' : formatDecimal(value)
 }
