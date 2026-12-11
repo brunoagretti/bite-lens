@@ -22,6 +22,8 @@ class Settings(BaseSettings):
         "http://127.0.0.1:8000",
     )
     session_ttl_seconds: int = Field(default=86400, gt=0)
+    # Handle of the development account the local MCP server acts for (BITELENS_MCP_ACCOUNT).
+    mcp_account: str | None = Field(default=None, pattern=r"^[a-z][a-z0-9_-]{0,39}$")
 
     @property
     def dev_sign_in(self) -> bool:
