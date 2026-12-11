@@ -48,6 +48,7 @@ Requirements: Docker, [uv](https://docs.astral.sh/uv/), Node.js 24.15 or later (
 | Start PostgreSQL, apply migrations and run the API | `docker compose up --build --wait` |
 | Check the API | `curl http://127.0.0.1:8000/health/ready` |
 | Backend checks, from `backend/` | `uv run ruff check`, `uv run mypy` and `uv run pytest` |
+| Local MCP server for Claude Code, Codex or Claude Desktop | See [Using the MCP server](backend/README.md#using-the-mcp-server) |
 | PWA, from `apps/web/` | `pnpm install`, then `pnpm dev`. The dev server proxies the API |
 | PWA checks | `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build` |
 
