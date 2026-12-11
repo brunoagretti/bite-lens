@@ -36,5 +36,6 @@ Decision IDs are `S<step>-<number>`, for example `S02-04`. A later decision that
 | [07](implementation/07-mcp-local.md) | M2 | Local MCP server over stdio with tools, resources, prompts and audit | Merged, [#7](https://github.com/brunoagretti/bite-lens/pull/7). Manual check with the MCP Inspector and a real client still pending |
 | [08](implementation/08-weekly-and-suggestions.md) | M5 | Weekly summary, patterns and next-meal suggestions, over the API and MCP | Merged, [#9](https://github.com/brunoagretti/bite-lens/pull/9). The PWA screens for the week and suggestions are not built yet |
 | 09 | M4 | Worker with the jobs table, judge interface with a fake provider, retrieval scaffolding | In progress |
+| 10 | M5 | PWA: weekly summary, patterns and next-meal suggestions | In progress |
 
 Out of scope for the autonomous run, because they need accounts, credentials or spending: the identity provider and remote MCP (M3), AWS deployment (M3), real model calls and their evaluation runs (M4), and own-use validation (M6).
