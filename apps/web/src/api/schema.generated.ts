@@ -280,6 +280,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/next-meal-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Next Meal Suggestions
+         * @description Options from the user's equivalences for one slot, each checked by the engine.
+         */
+        get: operations["get_next_meal_suggestions_api_v1_next_meal_suggestions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/plans": {
         parameters: {
             query?: never;
@@ -413,6 +433,26 @@ export interface paths {
         get: operations["get_calendar_api_v1_training_calendar_get"];
         /** Update Calendar */
         put: operations["update_calendar_api_v1_training_calendar_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/weeks/{start_date}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Week Summary
+         * @description Monday to Sunday in the account's time zone. Counts and sums, never averages.
+         */
+        get: operations["get_week_summary_api_v1_weeks__start_date__get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -731,6 +771,11 @@ export interface components {
          * @enum {string}
          */
         DataSource: "items" | "manual_blocks" | "none";
+        /**
+         * DayLogState
+         * @enum {string}
+         */
+        DayLogState: "complete" | "partial" | "without_information" | "future" | "no_plan";
         /** DayOverrideInput */
         DayOverrideInput: {
             /**
@@ -1158,6 +1203,12 @@ export interface components {
         "ExactDecimal-Input": string | number;
         "ExactDecimal-Output": string;
         Fraction: components["schemas"]["NonNegativeDecimal-Input"];
+        /** GapView */
+        GapView: {
+            block: components["schemas"]["Block"];
+            /** Deficit */
+            deficit: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -1238,6 +1289,62 @@ export interface components {
             /** Timezone */
             timezone: string;
         };
+        /** NextMealSuggestionsView */
+        NextMealSuggestionsView: {
+            /**
+             * Accumulated
+             * @description The day's differences so far, shown apart. They never change the targets
+             */
+            accumulated: components["schemas"]["DailyBlockView"][];
+            /**
+             * Candidates
+             * @description Equivalences that passed the filters
+             */
+            candidates: number;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Excluded Equivalence Ids */
+            excluded_equivalence_ids: string[];
+            /**
+             * Label
+             * @default preview
+             * @constant
+             */
+            label: "preview";
+            /**
+             * Options
+             * @description Best first, each checked by the engine
+             */
+            options: components["schemas"]["SuggestionView"][];
+            /**
+             * Plan Version Id
+             * Format: uuid
+             */
+            plan_version_id: string;
+            /** Rules Version */
+            rules_version: string;
+            /** Slot */
+            slot: string;
+            slot_choice: components["schemas"]["SlotChoice"];
+            /** Slot Label */
+            slot_label: string;
+            /**
+             * Targets
+             * @description The slot's own targets. Other slots never move them
+             */
+            targets: {
+                [key: string]: components["schemas"]["TargetView"] | null;
+            };
+            /**
+             * Uncovered Blocks
+             * @description Prescribed blocks that no current equivalence can add within the target
+             */
+            uncovered_blocks: components["schemas"]["Block"][];
+            variant: components["schemas"]["Variant"];
+        };
         "NonNegativeDecimal-Input": components["schemas"]["ExactDecimal-Input"];
         "NonNegativeDecimal-Output": components["schemas"]["ExactDecimal-Output"];
         Note: string;
@@ -1261,6 +1368,55 @@ export interface components {
          * @enum {string}
          */
         Oil: "included" | "added";
+        /**
+         * PatternDirection
+         * @enum {string}
+         */
+        PatternDirection: "below" | "above";
+        /** PatternRuleView */
+        PatternRuleView: {
+            /**
+             * Min Evaluable
+             * @description Evaluable meals needed in the same slot and block
+             */
+            min_evaluable: number;
+            /**
+             * Min Occurrences
+             * @description Meals in the same direction needed
+             */
+            min_occurrences: number;
+        };
+        /** PatternView */
+        PatternView: {
+            /**
+             * Amount
+             * @description Summed deficit or excess of the counted meals
+             */
+            amount: string;
+            block: components["schemas"]["Block"];
+            /** Count */
+            count: number;
+            /** Dates */
+            dates: string[];
+            direction: components["schemas"]["PatternDirection"];
+            /**
+             * Evaluable
+             * @description The denominator: evaluable meals of the slot and block
+             */
+            evaluable: number;
+            /** Slot */
+            slot: string;
+            /**
+             * Statement
+             * @description The pattern as a fact, with no cause
+             */
+            statement: string;
+            /**
+             * Unknown
+             * @description Meals of the slot left out because the block is unknown
+             */
+            unknown: number;
+        };
         /**
          * PendingReason
          * @enum {string}
@@ -1621,6 +1777,11 @@ export interface components {
             date: string;
             slot: components["schemas"]["SlotKey"];
         };
+        /**
+         * SlotChoice
+         * @enum {string}
+         */
+        SlotChoice: "requested" | "next_open";
         /** SlotInput */
         SlotInput: {
             /** Key */
@@ -1670,6 +1831,37 @@ export interface components {
             };
             verdict: components["schemas"]["VerdictView"] | null;
         };
+        /** SlotTendencyView */
+        SlotTendencyView: {
+            /** Above */
+            above: number;
+            /** Below */
+            below: number;
+            /**
+             * Deficit
+             * @description Sum of the evaluable meals' deficits
+             */
+            deficit: string;
+            /**
+             * Evaluable
+             * @description Confirmed meals that prescribe the block and know it
+             */
+            evaluable: number;
+            /**
+             * Excess
+             * @description Sum of the evaluable meals' excesses
+             */
+            excess: string;
+            /** Slot */
+            slot: string;
+            /**
+             * Unknown
+             * @description Confirmed meals that prescribe the block but leave it unknown
+             */
+            unknown: number;
+            /** Within */
+            within: number;
+        };
         /** SlotView */
         SlotView: {
             /**
@@ -1689,6 +1881,55 @@ export interface components {
             position: number;
             /** Required */
             required: boolean;
+        };
+        /** SuggestedItemView */
+        SuggestedItemView: {
+            /** @description `unknown` means nobody reviewed its allergens. It is never called compatible */
+            allergen_status: components["schemas"]["AllergenStatus"];
+            /** @description What this quantity adds, from the engine */
+            blocks: components["schemas"]["BlockAmounts"];
+            /**
+             * Equivalence Id
+             * Format: uuid
+             */
+            equivalence_id: string;
+            /** @description Ready for simulate_meal or a meal draft */
+            item: components["schemas"]["EquivalenceItem-Output"];
+            /** Name */
+            name: string;
+            /** Preparation */
+            preparation: string;
+            /**
+             * Recipe
+             * @description A saved recipe whose blocks come from its ingredients
+             */
+            recipe: boolean;
+            source: components["schemas"]["EquivalenceSource"];
+        };
+        /** SuggestionView */
+        SuggestionView: {
+            /**
+             * @description Validated assuming no oil is added beyond the listed items
+             * @default none
+             */
+            added_oil: components["schemas"]["AddedOil"];
+            blocks: components["schemas"]["BlockAmounts"];
+            /**
+             * Comparison
+             * @description Engine facts against the slot target
+             */
+            comparison: components["schemas"]["BlockResultView"][];
+            /**
+             * Gaps
+             * @description Blocks still below the slot target
+             */
+            gaps: components["schemas"]["GapView"][];
+            /** Items */
+            items: components["schemas"]["SuggestedItemView"][];
+            /** Rank */
+            rank: number;
+            /** Reason */
+            reason: string;
         };
         /** TargetInput */
         "TargetInput-Input": {
@@ -1854,6 +2095,184 @@ export interface components {
              */
             plan_id: string;
             source: components["schemas"]["PlanSource"];
+        };
+        /** WeekBlockView */
+        WeekBlockView: {
+            /** Above */
+            above: number;
+            /** Below */
+            below: number;
+            block: components["schemas"]["Block"];
+            /**
+             * Deficit
+             * @description Summed per meal. Never netted against excess
+             */
+            deficit: string | null;
+            /** Evaluable */
+            evaluable: number;
+            /**
+             * Excess
+             * @description Summed per meal. Never netted against deficit
+             */
+            excess: string | null;
+            /**
+             * Prescribed
+             * @description Some confirmed meal of the week prescribes the block
+             */
+            prescribed: boolean;
+            /**
+             * Slots
+             * @description Per slot, for slots that prescribe it
+             */
+            slots: components["schemas"]["SlotTendencyView"][];
+            /** Unknown */
+            unknown: number;
+            /**
+             * Unprescribed Contribution
+             * @description Amount logged in meals that do not prescribe the block. `null` if unknown
+             */
+            unprescribed_contribution: string | null;
+            /** Within */
+            within: number;
+        };
+        /** WeekCoverageView */
+        WeekCoverageView: {
+            /** Confirmed */
+            confirmed: number;
+            /** Days Complete */
+            days_complete: number;
+            /**
+             * Days Counted
+             * @description Days up to and including today
+             */
+            days_counted: number;
+            /** Days Partial */
+            days_partial: number;
+            /** Days Without Information */
+            days_without_information: number;
+            /** Days Without Plan */
+            days_without_plan: number;
+            /**
+             * Denominator
+             * @description Required and logged optional slots on counted days
+             */
+            denominator: number;
+            /**
+             * Evaluable Meals
+             * @description Confirmed meals with every prescribed block known
+             */
+            evaluable_meals: number;
+            /**
+             * Numerator
+             * @description Confirmed or skipped slots on the counted days
+             */
+            numerator: number;
+            /** Skipped */
+            skipped: number;
+            /**
+             * Through
+             * @description Last counted day: the week's end or today. `null` when the week has not begun
+             */
+            through: string | null;
+            /**
+             * Without Information
+             * @description Required slots with no record. Never zero intake
+             */
+            without_information: number;
+        };
+        /** WeekDayView */
+        WeekDayView: {
+            coverage: components["schemas"]["CoverageView"];
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * In Progress
+             * @description The account's local today. It can still change
+             */
+            in_progress: boolean;
+            /** Plan Version Id */
+            plan_version_id: string | null;
+            /** Slots */
+            slots: components["schemas"]["WeekSlotView"][];
+            state: components["schemas"]["DayLogState"];
+            variant: components["schemas"]["Variant"];
+        };
+        /** WeekQuestionView */
+        WeekQuestionView: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Meal Id
+             * Format: uuid
+             */
+            meal_id: string;
+            question: components["schemas"]["QuestionView"];
+            /** Slot */
+            slot: string;
+        };
+        /** WeekSlotView */
+        WeekSlotView: {
+            /**
+             * Evaluable
+             * @description Confirmed, with every prescribed block known
+             */
+            evaluable: boolean;
+            /** Key */
+            key: string;
+            /** Meal Id */
+            meal_id: string | null;
+            /** Required */
+            required: boolean;
+            state: components["schemas"]["SlotState"];
+            verdict: components["schemas"]["VerdictState"] | null;
+        };
+        /** WeekSummaryView */
+        WeekSummaryView: {
+            /** Blocks */
+            blocks: components["schemas"]["WeekBlockView"][];
+            coverage: components["schemas"]["WeekCoverageView"];
+            /** Days */
+            days: components["schemas"]["WeekDayView"][];
+            /**
+             * End Date
+             * Format: date
+             * @description Sunday
+             */
+            end_date: string;
+            pattern_rule: components["schemas"]["PatternRuleView"];
+            /** Patterns */
+            patterns: components["schemas"]["PatternView"][];
+            /** Pending Questions */
+            pending_questions: components["schemas"]["WeekQuestionView"][];
+            /** Rules Version */
+            rules_version: string;
+            /**
+             * Start Date
+             * Format: date
+             * @description Monday
+             */
+            start_date: string;
+            /** Timezone */
+            timezone: string;
+            /**
+             * Today
+             * Format: date
+             * @description The account's local date when computed
+             */
+            today: string;
+            /**
+             * Verdicts
+             * @description Verdict states of confirmed meals
+             */
+            verdicts: {
+                [key: string]: number;
+            };
         };
         /**
          * Weekday
@@ -2974,6 +3393,69 @@ export interface operations {
             };
         };
     };
+    get_next_meal_suggestions_api_v1_next_meal_suggestions_get: {
+        parameters: {
+            query: {
+                date: string;
+                /** @description Defaults to the first required slot of the date without a record */
+                slot?: components["schemas"]["SlotKey"] | null;
+                limit?: number;
+                /** @description Equivalences to leave out, such as foods not at hand */
+                exclude_equivalence_ids?: string[] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NextMealSuggestionsView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+        };
+    };
     list_plans_api_v1_plans_get: {
         parameters: {
             query?: never;
@@ -3567,6 +4049,46 @@ export interface operations {
             };
             /** @description Forbidden */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+        };
+    };
+    get_week_summary_api_v1_weeks__start_date__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                start_date: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeekSummaryView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
