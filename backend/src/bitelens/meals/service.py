@@ -118,7 +118,7 @@ def day_variant(db: Session, account: AccountView, day: date) -> tuple[Variant, 
     return resolve_day_variant(db, account, day), False
 
 
-def _slot_context(
+def slot_context(
     db: Session, account: AccountView, day: date, slot_key: str, variant: Variant | None = None
 ) -> SlotContext:
     version = version_on(db, account, day)
@@ -272,7 +272,7 @@ def create_draft(
 ) -> DraftView:
     """Save a proposal at once, matched and evaluated. Commits no meal."""
     with db.begin():
-        context = _slot_context(db, account, command.date, command.slot)
+        context = slot_context(db, account, command.date, command.slot)
         state = DraftState(
             items=command.items,
             added_oil=command.added_oil,
@@ -359,7 +359,7 @@ def copy_draft(
             raise DomainError(
                 ErrorCode.NOT_FOUND, "The source meal has no items to copy", source_date="no_items"
             )
-        context = _slot_context(db, account, command.date, command.slot)
+        context = slot_context(db, account, command.date, command.slot)
         state = DraftState(items=items, candidates=_candidates(db, account, items))
         return _new_draft(
             db,
@@ -407,7 +407,7 @@ def create_edit_draft(
                 added_oil=command.added_oil,
                 candidates=_candidates(db, account, command.items),
             )
-        context = _slot_context(db, account, meal.local_date, meal.slot_key)
+        context = slot_context(db, account, meal.local_date, meal.slot_key)
         return _new_draft(
             db,
             account,
@@ -427,7 +427,7 @@ def get_draft(db: Session, account: AccountView, ident: UUID) -> DraftView:
     with db.begin():
         row = _load_draft(db, account, ident)
         state = DraftState.model_validate(row.state)
-        context = _slot_context(db, account, row.local_date, row.slot_key)
+        context = slot_context(db, account, row.local_date, row.slot_key)
         evaluation = _evaluate(
             db, account, state, context, mode=MealMode(row.mode), confirmed=False
         )
@@ -454,7 +454,7 @@ def answer_questions(
         row = _load_draft(db, account, ident, lock=True)
         _require_open(row)
         state = DraftState.model_validate(row.state)
-        context = _slot_context(db, account, row.local_date, row.slot_key)
+        context = slot_context(db, account, row.local_date, row.slot_key)
         mode = MealMode(row.mode)
         shown = {
             state.question_ids[question.key]: question.key
@@ -787,7 +787,7 @@ def confirm_draft(
             meal.status = MealStatus.CONFIRMED
             meal.current_revision = number
             meal.updated_at = datetime.now(UTC)
-        context = _slot_context(db, account, row.local_date, row.slot_key)
+        context = slot_context(db, account, row.local_date, row.slot_key)
         _freeze_day(db, account, row.local_date, context)
         state = DraftState.model_validate(row.state)
         evaluation = _evaluate(db, account, state, context, mode=MealMode.CONSUMED, confirmed=True)
@@ -834,7 +834,7 @@ def skip_meal(
         if stored is not None:
             return stored
         _require_past_or_today(account, command.date, today)
-        context = _slot_context(db, account, command.date, command.slot)
+        context = slot_context(db, account, command.date, command.slot)
         meal = _active_meal(db, account, command.date, command.slot)
         if meal is not None and meal.status != MealStatus.SKIPPED:
             raise DomainError(
@@ -914,7 +914,7 @@ def has_records(db: Session, account: AccountView, day: date) -> bool:
 def simulate(db: Session, account: AccountView, command: SimulationInput) -> SimulationView:
     """Per-block difference of a served plate against the slot target. Saves nothing."""
     with db.begin():
-        context = _slot_context(db, account, command.date, command.slot)
+        context = slot_context(db, account, command.date, command.slot)
         state = DraftState(
             items=command.items,
             added_oil=command.added_oil,
