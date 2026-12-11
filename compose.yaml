@@ -5,6 +5,7 @@ x-backend: &backend
   build: ./backend
   image: bite-lens-backend:local
   environment:
+    BITELENS_ENVIRONMENT: development
     BITELENS_DATABASE_URL: postgresql+psycopg://bitelens:bitelens@db:5432/bitelens
 
 services:

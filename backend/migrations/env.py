@@ -5,6 +5,11 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import create_engine, pool
 
+# Import each model module before reading the registry for autogenerate.
+import bitelens.accounts.models
+import bitelens.audit.models
+import bitelens.equivalences.models
+import bitelens.plans.models  # noqa: F401
 from bitelens.db import Base
 from bitelens.settings import get_settings
 
