@@ -1,28 +1,29 @@
 # Bite Lens
 
-Follow a nutritionist's block-based meal plan from the AI chat you already use.
+Track a nutritionist's block-based meal plan in a PWA or through a local MCP client.
 
-Bite Lens tracks a meal plan written as blocks (portions of food groups) per meal, with training and rest variants and an editable equivalence table. You log a meal from a chat app through an MCP server, or from a small PWA. Bite Lens asks what it needs to know (hidden oil, container depth, the contents of a composite dish), computes the per-block difference against the meal's target, and adds an AI verdict that is evaluated against human labels. It follows the plan you load. It never prescribes one.
+Bite Lens compares meals with the targets in a plan you load. Plans use blocks for portions of food groups, with training and rest variants and a versioned equivalence table. The PWA supports manual logging, editing, daily and weekly summaries, and next-meal suggestions. A local MCP client can propose meals, resolve questions, confirm records and query the same plan and summaries.
 
-**Status:** milestone M0 in progress. The repository has the block engine and REST setup for accounts, plans, training calendars and equivalences, plus the PWA scaffolding. This is a personal portfolio project built as a proof of concept, not a commercial product, and coding agents write the code under the author's direction ([D25](docs/07-decisions.md#decision-log)).
+**Status**
+
+The local proof of concept runs with Docker Compose and development sign-in. Manual validation on a physical phone and in an MCP chat client is pending. Remote MCP with OAuth, cloud deployment, photo logging and real-model evaluation remain on the [roadmap](docs/06-roadmap.md). See the [implementation log](docs/implementation-log.md#remaining-work) for the remaining work by milestone.
+
+Coding agents implement this personal portfolio project under the author's direction ([D25](docs/07-decisions.md#decision-log)).
 
 ## Why it is built this way
 
-- **Chat first.** An MCP server lets Claude, ChatGPT, Codex or any MCP client query the day, plan the next meal and log meals in conversation. A minimal PWA covers setup, review, editing and photo logging.
-- **Facts before judgment.** A deterministic engine computes blocks with exact decimals. An LLM judge explains the result, but it never computes blocks and never runs while a required block is unknown.
-- **Unknown is not zero.** Questions come before any verdict, on every channel. Proposals from photos, text or agents stay drafts until a person confirms them.
+- **Chat first.** The local MCP server supports conversational logging and planning. The PWA uses the same meal facts for logging and review.
+- **Facts before judgment.** A deterministic engine computes blocks with exact decimals. Verdict jobs use those results once required block quantities are known and required questions are resolved.
+- **Explicit confirmation.** The app keeps unknown quantities visible. Meal proposals stay as drafts until a person confirms them. Before-eating simulations leave consumption unchanged.
 
 ## What the project demonstrates
 
 | Area | Where |
 |---|---|
 | Typed Python API with a modular monolith and three entrypoints (API, worker, MCP) | [Architecture](docs/03-architecture.md) |
-| Remote MCP server with OAuth and write tools behind a human confirmation step | [MCP](docs/04-mcp.md) |
-| Hybrid retrieval (PostgreSQL full text plus pgvector) evaluated with Recall@k and MRR | [AI and evaluation](docs/05-ai-and-evaluation.md#retrieval) |
-| LLM-as-a-judge calibrated against human labels and a deterministic baseline | [AI and evaluation](docs/05-ai-and-evaluation.md#judge) |
-| Cloud deployment with Terraform, CI with OIDC, tracing and cost per query | [Operations and privacy](docs/08-operations-and-privacy.md) |
-
-Measured results will be added here as milestones close ([roadmap](docs/06-roadmap.md)).
+| Local MCP over stdio with a propose-and-confirm flow | [MCP](docs/04-mcp.md) |
+| Hybrid retrieval with PostgreSQL full text and pgvector, exercised on synthetic cases with simulated embeddings | [Evaluation commands](evals/README.md) |
+| Verdict jobs with a simulated judge by default, an opt-in Anthropic adapter and per-call cost and latency records | [Worker, judge and retrieval](docs/implementation/09-worker-judge-retrieval.md) |
 
 ## Documentation
 
@@ -41,23 +42,23 @@ Measured results will be added here as milestones close ([roadmap](docs/06-roadm
 
 ## Running locally
 
-Requirements: Docker, [uv](https://docs.astral.sh/uv/), Node.js 24.15 or later (26 recommended) and [pnpm](https://pnpm.io/installation).
+Install Docker, [uv](https://docs.astral.sh/uv/) and [pnpm](https://pnpm.io/installation). The PWA supports Node.js 24.15 through 24.x and Node.js 26 or later. CI uses Node.js 26.
 
 | Task | Command |
 |---|---|
-| Start PostgreSQL, apply migrations and run the API | `docker compose up --build --wait` |
+| Start PostgreSQL, apply migrations and run the API and worker | `docker compose up --build --wait` |
 | Check the API | `curl http://127.0.0.1:8000/health/ready` |
 | Backend checks, from `backend/` | `uv run ruff check`, `uv run mypy` and `uv run pytest` |
 | Local MCP server for Claude Code, Codex or Claude Desktop | See [Using the MCP server](backend/README.md#using-the-mcp-server) |
 | PWA, from `apps/web/` | `pnpm install`, then `pnpm dev`. The dev server proxies the API |
 | PWA checks | `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build` |
 
-More commands are in the [backend README](backend/README.md). CI runs the same checks on every pull request, plus a Compose smoke test.
+More commands are in the [backend README](backend/README.md). CI runs backend and PWA checks, synthetic evaluations and a Compose smoke test on pull requests and pushes to `main`.
 
 ## Privacy and health
 
-- The repository contains only synthetic data. The real plan, records and photos live only in the deployed service.
-- Using Bite Lens from a chat app sends plan and meal data to that chat provider. That is the author's own choice for personal use. The public demo uses a synthetic account.
+- The repository contains only synthetic data. Keep personal plans and meal records in your own instance.
+- Chat clients receive the plan and meal data they request through MCP. Hosted chat clients may send that data to their providers. The planned public demo will use a separate synthetic account.
 - Bite Lens is not a medical device and gives no medical advice. The AI verdict is an automatic assessment against the loaded plan, not a professional validation.
 
 ## License

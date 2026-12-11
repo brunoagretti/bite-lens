@@ -36,6 +36,19 @@ Decision IDs are `S<step>-<number>`, for example `S02-04`. A later decision that
 | [07](implementation/07-mcp-local.md) | M2 | Local MCP server over stdio with tools, resources, prompts and audit | Merged, [#7](https://github.com/brunoagretti/bite-lens/pull/7). Manual check with the MCP Inspector and a real client still pending |
 | [08](implementation/08-weekly-and-suggestions.md) | M5 | Weekly summary, patterns and next-meal suggestions, over the API and MCP | Merged, [#9](https://github.com/brunoagretti/bite-lens/pull/9) |
 | [09](implementation/09-worker-judge-retrieval.md) | M4 | Verdict worker, judge adapters and hybrid retrieval | Merged, [#10](https://github.com/brunoagretti/bite-lens/pull/10) |
-| [10](implementation/10-pwa-weekly-insights.md) | M5 | PWA: weekly summary, patterns and next-meal suggestions | Implemented in the step 10 branch |
+| [10](implementation/10-pwa-weekly-insights.md) | M5 | PWA: weekly summary, patterns and next-meal suggestions | Merged, [#11](https://github.com/brunoagretti/bite-lens/pull/11) |
 
-Out of scope for the autonomous run, because they need accounts, credentials or spending: the identity provider and remote MCP (M3), AWS deployment (M3), real model calls and their evaluation runs (M4), and own-use validation (M6).
+## Remaining work
+
+Steps 00 through 10 are merged into `main`. The [roadmap](06-roadmap.md) defines the exit criteria for each milestone.
+
+| Milestone | Pending |
+|---|---|
+| [M1. Manual logging](06-roadmap.md#m1-domain-core-and-manual-logging) | Log a full synthetic day on a physical phone. Verify block totals, before-eating simulation and edit history. Check accessibility with assistive technology. |
+| [M2. Local MCP](06-roadmap.md#m2-local-mcp-server) | Check the server in MCP Inspector. Log and confirm a meal from a target chat client, then compare its provenance and the day and week totals with the PWA. |
+| [M3. Remote MCP and deployment](06-roadmap.md#m3-remote-mcp-and-deployment) | Test identity providers against the target clients. Implement Streamable HTTP, OAuth and the account allowlist. Deploy to AWS with Terraform and provision an isolated synthetic demo account. |
+| [M4. AI layer](06-roadmap.md#m4-ai-layer) | Add photo recognition. Evaluate an embedding model and a no-match threshold on held-out queries. Validate the Anthropic adapter against a real model and compare judge outputs with human labels and the deterministic baseline. |
+| [M5. Planning and insights](06-roadmap.md#m5-planning-and-weekly-insights) | Plan a day and a week from a chat client and validate each meal with `simulate_meal`. Profile restrictions and concrete plate adjustments remain open. |
+| [M6. Validation and case study](06-roadmap.md#m6-validation-and-case-study) | Load the real plan privately and use the app for two to four weeks. Publish measured results, a demo video and a case study. |
+
+The autonomous run used local infrastructure, synthetic data and simulated model calls. Remote deployment and live provider runs were deferred.
