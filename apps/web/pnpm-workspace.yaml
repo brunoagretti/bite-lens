@@ -1,3 +1,5 @@
-# Single-package workspace; this file holds pnpm settings.
+packages:
+  - tooling/openapi
+
 # Supply chain guard: install only versions published at least 7 days ago (in minutes).
 minimumReleaseAge: 10080

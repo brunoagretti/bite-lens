@@ -1,0 +1,52 @@
+export const copy = {
+  brand: 'Bite Lens',
+  skipLink: 'Ir al contenido',
+  navigation: 'Navegación principal',
+  retry: 'Reintentar',
+  close: 'Cerrar',
+  notifications: 'Notificaciones',
+  session: {
+    checking: 'Estamos verificando tu sesión…',
+    failed: 'No pudimos verificar tu sesión. Revisá la conexión y volvé a intentar.',
+    signIn: 'Iniciá sesión',
+    intro: 'Seguí tu plan de alimentación por bloques.',
+    devIntro: 'Usá el nombre de una cuenta de prueba.',
+    handle: 'Nombre de usuario',
+    handleRequired: 'Ingresá tu nombre de usuario.',
+    handleInvalid: 'Empezá con una letra minúscula. Usá hasta 40 letras minúsculas, números, guiones o guiones bajos.',
+    submit: 'Ingresar',
+    submitting: 'Ingresando…',
+    handleRejected: 'Revisá el nombre de usuario de prueba y volvé a intentar.',
+    genericError: 'No pudimos iniciar sesión. Volvé a intentar.',
+    unavailable: 'El inicio de sesión todavía no está disponible.',
+    signOut: 'Cerrar sesión',
+    signingOut: 'Cerrando sesión…',
+    signOutFailed: 'No pudimos cerrar tu sesión. Volvé a intentar.',
+  },
+  today: {
+    title: 'Hoy',
+    description: 'Acá vas a poder consultar los bloques de cada comida y ver qué queda pendiente.',
+  },
+  log: {
+    title: 'Registrar',
+    description: 'Acá vas a poder registrar los bloques de una comida.',
+  },
+  plan: {
+    title: 'Plan',
+    description: 'Acá vas a poder configurar tu plan por bloques y sus variantes.',
+  },
+  equivalences: {
+    title: 'Equivalencias',
+    description: 'Acá vas a poder consultar y editar las equivalencias de tu plan.',
+  },
+  history: {
+    title: 'Historial',
+    description: 'Acá vas a poder revisar las comidas que registraste.',
+  },
+  more: { title: 'Más' },
+  settings: { title: 'Configuración' },
+  notFound: {
+    title: 'Página no encontrada',
+    return: 'Volver a Hoy',
+  },
+} as const
