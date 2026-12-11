@@ -17,7 +17,15 @@ from tests.mcp.conftest import ClientFactory, structured
 from tests.meal_api import REST_DAY, Signed, create_equivalence
 from tests.setup_api import API
 
-READ_TOOLS = {"get_plan", "get_day_status", "get_meal", "search_equivalences", "simulate_meal"}
+READ_TOOLS = {
+    "get_plan",
+    "get_day_status",
+    "get_week_summary",
+    "get_meal",
+    "search_equivalences",
+    "simulate_meal",
+    "suggest_next_meal",
+}
 WRITE_TOOLS = {"propose_meal", "answer_meal_questions", "confirm_meal", "skip_meal"}
 
 
@@ -140,4 +148,9 @@ async def test_resources_and_prompts(
         assert "Do not give medical or nutritional advice" in content.text
     planning_text = planning.messages[0].content
     assert planning_text.type == "text"
+    assert "suggest_next_meal" in planning_text.text
     assert "simulate_meal" in planning_text.text
+    review_text = review.messages[0].content
+    assert review_text.type == "text"
+    assert "get_week_summary with start_date 2026-10-05" in review_text.text
+    assert "Do not suggest causes" in review_text.text
