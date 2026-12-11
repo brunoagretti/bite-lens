@@ -17,7 +17,7 @@ Decision IDs are `S<step>-<number>`, for example `S02-04`. A later decision that
 
 ## Working rules for the autonomous run
 
-- Steps are delegated to Codex subagents (medium reasoning effort) in separate worktrees. One branch and one pull request per step, merged with a rebase after CI passes. Each pull request lists the decisions it implements.
+- Steps are delegated to subagents in separate worktrees: Codex (medium reasoning effort) first, and one Claude subagent at a time after the Codex workspace ran out of credits. One branch and one pull request per step, merged with a rebase after CI passes. Each pull request lists the decisions it implements.
 - Steps that do not depend on each other may run in parallel in separate worktrees.
 - Every behavior from the design docs that a step implements gets a test. What a step leaves out is listed in its file.
 - Nothing outward-facing beyond this repository: no cloud resources, no paid model calls, no third-party accounts.
