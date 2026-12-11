@@ -1,4 +1,5 @@
 from collections.abc import Iterable
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import localcontext
 from uuid import UUID
@@ -413,6 +414,32 @@ def search_equivalences(
 def match_text(db: Session, account: AccountView, text: str, limit: int) -> list[UUID]:
     """Version IDs of the best lexical matches for free text, in the caller's transaction."""
     return [row.id for _, row in _search(db, account, text, None, limit)]
+
+
+@dataclass(frozen=True, slots=True)
+class CatalogEntry:
+    """A current equivalence as the engine sees it, with what is known about its source."""
+
+    ref: EquivalenceRef
+    source: EquivalenceSource
+    allergen_status: AllergenStatus
+
+
+def current_catalog(db: Session, account: AccountView) -> list[CatalogEntry]:
+    """Every current, unarchived version, by name, in the caller's transaction."""
+    rows = [
+        row
+        for _, row in db.execute(
+            _current_equivalences(account).order_by(EquivalenceVersion.name, Equivalence.id)
+        )
+    ]
+    refs = load_refs(db, account, [row.id for row in rows])
+    return [
+        CatalogEntry(
+            refs[row.id], EquivalenceSource(row.source), AllergenStatus(row.allergen_status)
+        )
+        for row in rows
+    ]
 
 
 def load_refs(db: Session, account: AccountView, ids: Iterable[UUID]) -> dict[UUID, EquivalenceRef]:

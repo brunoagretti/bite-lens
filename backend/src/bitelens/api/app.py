@@ -9,7 +9,17 @@ from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException
 
 from bitelens.api import errors, health
-from bitelens.api.routes import auth, calendar, days, equivalences, meals, plans, profile, weeks
+from bitelens.api.routes import (
+    auth,
+    calendar,
+    days,
+    equivalences,
+    meals,
+    plans,
+    profile,
+    suggestions,
+    weeks,
+)
 from bitelens.db import engine_for_url, get_engine
 from bitelens.errors import DomainError
 from bitelens.settings import Settings, get_settings
@@ -50,6 +60,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         meals.router,
         days.router,
         weeks.router,
+        suggestions.router,
     ):
         app.include_router(router)
     return app

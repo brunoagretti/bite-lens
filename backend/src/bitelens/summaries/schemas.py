@@ -3,15 +3,23 @@
 import datetime
 from decimal import Decimal
 from enum import StrEnum
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, Field
 
 from bitelens.engine.blocks import Block
+from bitelens.equivalences.schemas import AllergenStatus, EquivalenceSource
 from bitelens.meals.schemas import (
+    AddedOil,
+    BlockAmounts,
+    BlockResultView,
     CoverageView,
+    DailyBlockView,
+    EquivalenceItem,
     QuestionView,
     SlotState,
+    TargetView,
     VerdictState,
 )
 from bitelens.plans.schemas import Variant
@@ -139,3 +147,66 @@ class WeekSummaryView(BaseModel):
     patterns: list[PatternView]
     verdicts: dict[VerdictState, int] = Field(description="Verdict states of confirmed meals")
     pending_questions: list[WeekQuestionView]
+
+
+# Next-meal suggestions --------------------------------------------------------------------
+
+
+class SlotChoice(StrEnum):
+    REQUESTED = "requested"
+    NEXT_OPEN = "next_open"
+    """The first required slot of the day, in plan order, without a record."""
+
+
+class SuggestedItemView(BaseModel):
+    item: EquivalenceItem = Field(description="Ready for simulate_meal or a meal draft")
+    equivalence_id: UUID
+    name: str
+    preparation: str
+    recipe: bool = Field(description="A saved recipe whose blocks come from its ingredients")
+    source: EquivalenceSource
+    allergen_status: AllergenStatus = Field(
+        description="`unknown` means nobody reviewed its allergens. It is never called compatible"
+    )
+    blocks: BlockAmounts = Field(description="What this quantity adds, from the engine")
+
+
+class GapView(BaseModel):
+    block: Block
+    deficit: Decimal
+
+
+class SuggestionView(BaseModel):
+    rank: int
+    items: list[SuggestedItemView]
+    added_oil: AddedOil = Field(
+        default=AddedOil.NONE,
+        description="Validated assuming no oil is added beyond the listed items",
+    )
+    blocks: BlockAmounts
+    comparison: list[BlockResultView] = Field(description="Engine facts against the slot target")
+    gaps: list[GapView] = Field(description="Blocks still below the slot target")
+    reason: str
+
+
+class NextMealSuggestionsView(BaseModel):
+    label: Literal["preview"] = "preview"
+    date: datetime.date
+    slot: str
+    slot_label: str
+    slot_choice: SlotChoice
+    plan_version_id: UUID
+    variant: Variant
+    rules_version: str
+    targets: dict[Block, TargetView | None] = Field(
+        description="The slot's own targets. Other slots never move them"
+    )
+    accumulated: list[DailyBlockView] = Field(
+        description="The day's differences so far, shown apart. They never change the targets"
+    )
+    options: list[SuggestionView] = Field(description="Best first, each checked by the engine")
+    uncovered_blocks: list[Block] = Field(
+        description="Prescribed blocks that no current equivalence can add within the target"
+    )
+    candidates: int = Field(description="Equivalences that passed the filters")
+    excluded_equivalence_ids: list[UUID]
