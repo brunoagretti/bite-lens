@@ -1,0 +1,49 @@
+{
+  "disclaimer": "Synthetic data to test software, not a real nutrition plan",
+  "plan": "synthetic-plan.json",
+  "rules_version": "blocks-v1",
+  "date": "2026-10-06",
+  "slot": "lunch",
+  "items": [
+    {
+      "kind": "blocks",
+      "label": "Almuerzo de prueba",
+      "blocks": {
+        "PROT": "1",
+        "CHO": "2",
+        "VEG_B": "1",
+        "FAT": "1"
+      }
+    }
+  ],
+  "initial_variant": "rest",
+  "new_variant": "training",
+  "expected": {
+    "rest": {
+      "revision": 1,
+      "reason": "confirm",
+      "comparison": {
+        "PROT": {"state": "within", "deficit": "0", "excess": "0"},
+        "CHO": {"state": "above", "deficit": "0", "excess": "1"},
+        "VEG_A": {"state": "not_prescribed", "deficit": null, "excess": null},
+        "VEG_B": {"state": "within", "deficit": "0", "excess": "0"},
+        "FAT": {"state": "within", "deficit": "0", "excess": "0"},
+        "FRUIT": {"state": "not_prescribed", "deficit": null, "excess": null}
+      },
+      "verdict": {"state": "computing", "reasons": []}
+    },
+    "training": {
+      "revision": 2,
+      "reason": "re_evaluation",
+      "comparison": {
+        "PROT": {"state": "within", "deficit": "0", "excess": "0"},
+        "CHO": {"state": "within", "deficit": "0", "excess": "0"},
+        "VEG_A": {"state": "not_prescribed", "deficit": null, "excess": null},
+        "VEG_B": {"state": "within", "deficit": "0", "excess": "0"},
+        "FAT": {"state": "within", "deficit": "0", "excess": "0"},
+        "FRUIT": {"state": "not_prescribed", "deficit": null, "excess": null}
+      },
+      "verdict": {"state": "computing", "reasons": []}
+    }
+  }
+}
