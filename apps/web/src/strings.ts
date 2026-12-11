@@ -31,14 +31,8 @@ export const copy = {
     title: 'Registrar',
     description: 'Acá vas a poder registrar los bloques de una comida.',
   },
-  plan: {
-    title: 'Plan',
-    description: 'Acá vas a poder configurar tu plan por bloques y sus variantes.',
-  },
-  equivalences: {
-    title: 'Equivalencias',
-    description: 'Acá vas a poder consultar y editar las equivalencias de tu plan.',
-  },
+  plan: { title: 'Plan' },
+  equivalences: { title: 'Equivalencias' },
   history: {
     title: 'Historial',
     description: 'Acá vas a poder revisar las comidas que registraste.',

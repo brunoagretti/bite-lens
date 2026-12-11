@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { CalendarDays, ChevronRight, Ellipsis, NotebookPen, PanelsTopLeft } from 'lucide-react'
 import { Link, NavLink, Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -8,6 +8,11 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { SessionProvider } from '@/session/SessionProvider'
 import { useSession } from '@/session/session-context'
 import { copy } from '@/strings'
+import { PageTitle } from '@/components/PageTitle'
+import { ActivePlanScreen, PlanEditorScreen, PlanVersionScreen } from '@/setup/PlanScreens'
+import { CalendarScreen } from '@/setup/CalendarScreen'
+import { EquivalenceDetailScreen, EquivalenceEditorScreen, EquivalencesScreen } from '@/setup/EquivalenceScreens'
+import { ProfileSettings } from '@/setup/ProfileSettings'
 
 const DevSignInForm = import.meta.env.DEV
   ? lazy(() => import('@/session/DevSignInForm').then(({ DevSignInForm }) => ({ default: DevSignInForm })))
@@ -19,18 +24,6 @@ const tabs = [
   { to: '/plan', label: copy.plan.title, Icon: PanelsTopLeft },
   { to: '/mas', label: copy.more.title, Icon: Ellipsis },
 ]
-
-function PageTitle({ children }: { children: string }) {
-  const title = useRef<HTMLHeadingElement>(null)
-  const { pathname } = useLocation()
-
-  useEffect(() => {
-    document.title = `${children} | ${copy.brand}`
-    title.current?.focus()
-  }, [children, pathname])
-
-  return <h1 ref={title} tabIndex={-1} className="text-3xl font-bold tracking-tight">{children}</h1>
-}
 
 function Frame({ navigation = false, children }: { navigation?: boolean; children: ReactNode }) {
   return (
@@ -102,7 +95,22 @@ function PrivateLayout() {
   if (state.status !== 'signed-in') {
     return <Navigate to="/ingresar" state={{ from: { pathname, search, hash } }} replace />
   }
-  return <Frame key={state.session.user.id} navigation><Outlet /></Frame>
+  return (
+    <Frame key={state.session.user.id} navigation={!state.expired}>
+      {state.expired && (
+        <Card className="mx-auto max-w-md">
+          <CardHeader><PageTitle>{copy.session.signIn}</PageTitle></CardHeader>
+          <CardContent className="grid gap-4">
+            <p role="status">Tu sesión venció. Ingresá con la misma cuenta para seguir.</p>
+            {DevSignInForm ? <Suspense fallback={<Skeleton className="h-28" aria-hidden="true" />}>
+              <DevSignInForm />
+            </Suspense> : <p>{copy.session.unavailable}</p>}
+          </CardContent>
+        </Card>
+      )}
+      <div hidden={state.expired}><Outlet /></div>
+    </Frame>
+  )
 }
 
 function SignInScreen() {
@@ -196,6 +204,7 @@ function SettingsScreen() {
   return (
     <div className="grid gap-5">
       <PageTitle>{copy.settings.title}</PageTitle>
+      <ProfileSettings />
       <Card>
         <CardContent className="grid justify-items-start gap-3">
           <Button variant="outline" disabled={busy} onClick={handleSignOut}>
@@ -228,12 +237,16 @@ export default function App() {
             <Route index element={<Navigate to="/hoy" replace />} />
             <Route path="/hoy" element={<Placeholder {...copy.today} />} />
             <Route path="/registrar" element={<Placeholder {...copy.log} />} />
-            <Route path="/plan" element={
-              <Placeholder {...copy.plan}>
-                <SectionLink to="/plan/equivalencias">{copy.equivalences.title}</SectionLink>
-              </Placeholder>
-            } />
-            <Route path="/plan/equivalencias" element={<Placeholder {...copy.equivalences} />} />
+            <Route path="/plan" element={<ActivePlanScreen />} />
+            <Route path="/plan/nuevo" element={<PlanEditorScreen />} />
+            <Route path="/plan/:planId/nueva-version" element={<PlanEditorScreen />} />
+            <Route path="/plan/:planId/versiones/:versionId" element={<PlanVersionScreen />} />
+            <Route path="/plan/calendario" element={<CalendarScreen />} />
+            <Route path="/plan/equivalencias" element={<EquivalencesScreen />} />
+            <Route path="/plan/equivalencias/nueva" element={<EquivalenceEditorScreen />} />
+            <Route path="/plan/equivalencias/:id" element={<EquivalenceDetailScreen />} />
+            <Route path="/plan/equivalencias/:id/nueva-version" element={<EquivalenceEditorScreen />} />
+            <Route path="/plan/equivalencias/:id/versiones/:versionId" element={<EquivalenceDetailScreen />} />
             <Route path="/mas" element={<MoreScreen />} />
             <Route path="/mas/historial" element={<Placeholder {...copy.history} />} />
             <Route path="/mas/configuracion" element={<SettingsScreen />} />
