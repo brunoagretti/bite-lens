@@ -12,5 +12,6 @@ Amounts, block totals and targets use exact decimals. Send decimal values as str
 | [synthetic-plan.json](examples/synthetic-plan.json) | Synthetic plan and weekly calendar used by the engine tests and seed command |
 | [synthetic-equivalences.json](examples/synthetic-equivalences.json) | Synthetic setup commands for the demo account |
 | [variant-re-evaluation.json](examples/variant-re-evaluation.json) | A confirmed lunch re-evaluated after the day's variant changes, with the expected facts of both revisions |
+| [synthetic-week.json](examples/synthetic-week.json) | A week of lunches with the expected coverage, per-block tendencies, one pattern that meets the threshold and two that do not |
 
 The fixtures contain synthetic test data only. The examples represent no real prescription or nutrition data.

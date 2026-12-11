@@ -1,0 +1,58 @@
+{
+  "disclaimer": "Synthetic data to test software, not a real nutrition plan",
+  "plan": "synthetic-plan.json",
+  "training_weekdays": [],
+  "variant": "rest",
+  "rules_version": "blocks-v1",
+  "start_date": "2026-10-05",
+  "end_date": "2026-10-11",
+  "records": [
+    {"date": "2026-10-05", "slot": "lunch", "blocks": {"PROT": "1", "CHO": "1", "VEG_B": "0.5", "FAT": "0"}},
+    {"date": "2026-10-06", "slot": "lunch", "blocks": {"PROT": "1", "CHO": "2", "VEG_B": null, "FAT": "0"}},
+    {"date": "2026-10-07", "slot": "lunch", "blocks": {"PROT": "1", "CHO": "1", "VEG_B": null, "FAT": "1"}},
+    {"date": "2026-10-08", "slot": "lunch", "skip": true},
+    {"date": "2026-10-09", "slot": "lunch", "blocks": {"PROT": "1", "CHO": "1", "VEG_B": "0.5", "FAT": "0"}},
+    {"date": "2026-10-10", "slot": "lunch", "blocks": {"PROT": "1", "CHO": "1", "VEG_B": null, "FAT": null}}
+  ],
+  "expected": {
+    "coverage": {
+      "numerator": 6,
+      "denominator": 7,
+      "through": "2026-10-11",
+      "days_counted": 7,
+      "days_complete": 6,
+      "days_partial": 0,
+      "days_without_information": 1,
+      "days_without_plan": 0,
+      "confirmed": 5,
+      "skipped": 1,
+      "without_information": 1,
+      "evaluable_meals": 2
+    },
+    "day_states": ["complete", "complete", "complete", "complete", "complete", "complete", "without_information"],
+    "blocks": {
+      "PROT": {"evaluable": 5, "below": 0, "within": 5, "above": 0, "unknown": 0, "deficit": "0", "excess": "0"},
+      "CHO": {"evaluable": 5, "below": 0, "within": 4, "above": 1, "unknown": 0, "deficit": "0", "excess": "1"},
+      "VEG_B": {"evaluable": 2, "below": 2, "within": 0, "above": 0, "unknown": 3, "deficit": "1", "excess": "0"},
+      "FAT": {"evaluable": 4, "below": 3, "within": 1, "above": 0, "unknown": 1, "deficit": "3", "excess": "0"}
+    },
+    "patterns": [
+      {
+        "block": "FAT",
+        "slot": "lunch",
+        "direction": "below",
+        "count": 3,
+        "evaluable": 4,
+        "unknown": 1,
+        "dates": ["2026-10-05", "2026-10-06", "2026-10-09"],
+        "amount": "3",
+        "statement": "FAT below target in 3 of 4 evaluable lunch meals"
+      }
+    ],
+    "below_threshold": [
+      {"block": "VEG_B", "direction": "below", "count": 2, "evaluable": 2, "why": "fewer than three evaluable meals"},
+      {"block": "CHO", "direction": "above", "count": 1, "evaluable": 5, "why": "a single occurrence"}
+    ],
+    "verdicts": {"computing": 2, "pending": 3}
+  }
+}

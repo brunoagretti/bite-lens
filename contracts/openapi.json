@@ -558,6 +558,17 @@
         "title": "DataSource",
         "type": "string"
       },
+      "DayLogState": {
+        "enum": [
+          "complete",
+          "partial",
+          "without_information",
+          "future",
+          "no_plan"
+        ],
+        "title": "DayLogState",
+        "type": "string"
+      },
       "DayOverrideInput": {
         "additionalProperties": false,
         "properties": {
@@ -2028,6 +2039,93 @@
         "title": "Oil",
         "type": "string"
       },
+      "PatternDirection": {
+        "enum": [
+          "below",
+          "above"
+        ],
+        "title": "PatternDirection",
+        "type": "string"
+      },
+      "PatternRuleView": {
+        "properties": {
+          "min_evaluable": {
+            "description": "Evaluable meals needed in the same slot and block",
+            "title": "Min Evaluable",
+            "type": "integer"
+          },
+          "min_occurrences": {
+            "description": "Meals in the same direction needed",
+            "title": "Min Occurrences",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "min_evaluable",
+          "min_occurrences"
+        ],
+        "title": "PatternRuleView",
+        "type": "object"
+      },
+      "PatternView": {
+        "properties": {
+          "amount": {
+            "description": "Summed deficit or excess of the counted meals",
+            "title": "Amount",
+            "type": "string"
+          },
+          "block": {
+            "$ref": "#/components/schemas/Block"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "dates": {
+            "items": {
+              "format": "date",
+              "type": "string"
+            },
+            "title": "Dates",
+            "type": "array"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/PatternDirection"
+          },
+          "evaluable": {
+            "description": "The denominator: evaluable meals of the slot and block",
+            "title": "Evaluable",
+            "type": "integer"
+          },
+          "slot": {
+            "title": "Slot",
+            "type": "string"
+          },
+          "statement": {
+            "description": "The pattern as a fact, with no cause",
+            "title": "Statement",
+            "type": "string"
+          },
+          "unknown": {
+            "description": "Meals of the slot left out because the block is unknown",
+            "title": "Unknown",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "block",
+          "slot",
+          "direction",
+          "count",
+          "evaluable",
+          "unknown",
+          "dates",
+          "amount",
+          "statement"
+        ],
+        "title": "PatternView",
+        "type": "object"
+      },
       "PendingReason": {
         "enum": [
           "unconfirmed",
@@ -3182,6 +3280,58 @@
         "title": "SlotStatusView",
         "type": "object"
       },
+      "SlotTendencyView": {
+        "properties": {
+          "above": {
+            "title": "Above",
+            "type": "integer"
+          },
+          "below": {
+            "title": "Below",
+            "type": "integer"
+          },
+          "deficit": {
+            "description": "Sum of the evaluable meals' deficits",
+            "title": "Deficit",
+            "type": "string"
+          },
+          "evaluable": {
+            "description": "Confirmed meals that prescribe the block and know it",
+            "title": "Evaluable",
+            "type": "integer"
+          },
+          "excess": {
+            "description": "Sum of the evaluable meals' excesses",
+            "title": "Excess",
+            "type": "string"
+          },
+          "slot": {
+            "title": "Slot",
+            "type": "string"
+          },
+          "unknown": {
+            "description": "Confirmed meals that prescribe the block but leave it unknown",
+            "title": "Unknown",
+            "type": "integer"
+          },
+          "within": {
+            "title": "Within",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "slot",
+          "evaluable",
+          "below",
+          "within",
+          "above",
+          "unknown",
+          "deficit",
+          "excess"
+        ],
+        "title": "SlotTendencyView",
+        "type": "object"
+      },
       "SlotView": {
         "additionalProperties": false,
         "properties": {
@@ -3665,6 +3815,404 @@
           "source"
         ],
         "title": "VersionSummary",
+        "type": "object"
+      },
+      "WeekBlockView": {
+        "properties": {
+          "above": {
+            "title": "Above",
+            "type": "integer"
+          },
+          "below": {
+            "title": "Below",
+            "type": "integer"
+          },
+          "block": {
+            "$ref": "#/components/schemas/Block"
+          },
+          "deficit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Summed per meal. Never netted against excess",
+            "title": "Deficit"
+          },
+          "evaluable": {
+            "title": "Evaluable",
+            "type": "integer"
+          },
+          "excess": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Summed per meal. Never netted against deficit",
+            "title": "Excess"
+          },
+          "prescribed": {
+            "description": "Some confirmed meal of the week prescribes the block",
+            "title": "Prescribed",
+            "type": "boolean"
+          },
+          "slots": {
+            "description": "Per slot, for slots that prescribe it",
+            "items": {
+              "$ref": "#/components/schemas/SlotTendencyView"
+            },
+            "title": "Slots",
+            "type": "array"
+          },
+          "unknown": {
+            "title": "Unknown",
+            "type": "integer"
+          },
+          "unprescribed_contribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Amount logged in meals that do not prescribe the block. `null` if unknown",
+            "title": "Unprescribed Contribution"
+          },
+          "within": {
+            "title": "Within",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "block",
+          "prescribed",
+          "evaluable",
+          "below",
+          "within",
+          "above",
+          "unknown",
+          "deficit",
+          "excess",
+          "unprescribed_contribution",
+          "slots"
+        ],
+        "title": "WeekBlockView",
+        "type": "object"
+      },
+      "WeekCoverageView": {
+        "properties": {
+          "confirmed": {
+            "title": "Confirmed",
+            "type": "integer"
+          },
+          "days_complete": {
+            "title": "Days Complete",
+            "type": "integer"
+          },
+          "days_counted": {
+            "description": "Days up to and including today",
+            "title": "Days Counted",
+            "type": "integer"
+          },
+          "days_partial": {
+            "title": "Days Partial",
+            "type": "integer"
+          },
+          "days_without_information": {
+            "title": "Days Without Information",
+            "type": "integer"
+          },
+          "days_without_plan": {
+            "title": "Days Without Plan",
+            "type": "integer"
+          },
+          "denominator": {
+            "description": "Required and logged optional slots on counted days",
+            "title": "Denominator",
+            "type": "integer"
+          },
+          "evaluable_meals": {
+            "description": "Confirmed meals with every prescribed block known",
+            "title": "Evaluable Meals",
+            "type": "integer"
+          },
+          "numerator": {
+            "description": "Confirmed or skipped slots on the counted days",
+            "title": "Numerator",
+            "type": "integer"
+          },
+          "skipped": {
+            "title": "Skipped",
+            "type": "integer"
+          },
+          "through": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Last counted day: the week's end or today. `null` when the week has not begun",
+            "title": "Through"
+          },
+          "without_information": {
+            "description": "Required slots with no record. Never zero intake",
+            "title": "Without Information",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "numerator",
+          "denominator",
+          "through",
+          "days_counted",
+          "days_complete",
+          "days_partial",
+          "days_without_information",
+          "days_without_plan",
+          "confirmed",
+          "skipped",
+          "without_information",
+          "evaluable_meals"
+        ],
+        "title": "WeekCoverageView",
+        "type": "object"
+      },
+      "WeekDayView": {
+        "properties": {
+          "coverage": {
+            "$ref": "#/components/schemas/CoverageView"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "in_progress": {
+            "description": "The account's local today. It can still change",
+            "title": "In Progress",
+            "type": "boolean"
+          },
+          "plan_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Version Id"
+          },
+          "slots": {
+            "items": {
+              "$ref": "#/components/schemas/WeekSlotView"
+            },
+            "title": "Slots",
+            "type": "array"
+          },
+          "state": {
+            "$ref": "#/components/schemas/DayLogState"
+          },
+          "variant": {
+            "$ref": "#/components/schemas/Variant"
+          }
+        },
+        "required": [
+          "date",
+          "variant",
+          "plan_version_id",
+          "state",
+          "in_progress",
+          "coverage",
+          "slots"
+        ],
+        "title": "WeekDayView",
+        "type": "object"
+      },
+      "WeekQuestionView": {
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "meal_id": {
+            "format": "uuid",
+            "title": "Meal Id",
+            "type": "string"
+          },
+          "question": {
+            "$ref": "#/components/schemas/QuestionView"
+          },
+          "slot": {
+            "title": "Slot",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "slot",
+          "meal_id",
+          "question"
+        ],
+        "title": "WeekQuestionView",
+        "type": "object"
+      },
+      "WeekSlotView": {
+        "properties": {
+          "evaluable": {
+            "description": "Confirmed, with every prescribed block known",
+            "title": "Evaluable",
+            "type": "boolean"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "meal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meal Id"
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean"
+          },
+          "state": {
+            "$ref": "#/components/schemas/SlotState"
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VerdictState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "required",
+          "state",
+          "meal_id",
+          "evaluable",
+          "verdict"
+        ],
+        "title": "WeekSlotView",
+        "type": "object"
+      },
+      "WeekSummaryView": {
+        "properties": {
+          "blocks": {
+            "items": {
+              "$ref": "#/components/schemas/WeekBlockView"
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/WeekCoverageView"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/WeekDayView"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "end_date": {
+            "description": "Sunday",
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "pattern_rule": {
+            "$ref": "#/components/schemas/PatternRuleView"
+          },
+          "patterns": {
+            "items": {
+              "$ref": "#/components/schemas/PatternView"
+            },
+            "title": "Patterns",
+            "type": "array"
+          },
+          "pending_questions": {
+            "items": {
+              "$ref": "#/components/schemas/WeekQuestionView"
+            },
+            "title": "Pending Questions",
+            "type": "array"
+          },
+          "rules_version": {
+            "title": "Rules Version",
+            "type": "string"
+          },
+          "start_date": {
+            "description": "Monday",
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          },
+          "today": {
+            "description": "The account's local date when computed",
+            "format": "date",
+            "title": "Today",
+            "type": "string"
+          },
+          "verdicts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Verdict states of confirmed meals",
+            "propertyNames": {
+              "$ref": "#/components/schemas/VerdictState"
+            },
+            "title": "Verdicts",
+            "type": "object"
+          }
+        },
+        "required": [
+          "start_date",
+          "end_date",
+          "timezone",
+          "today",
+          "rules_version",
+          "coverage",
+          "days",
+          "blocks",
+          "pattern_rule",
+          "patterns",
+          "verdicts",
+          "pending_questions"
+        ],
+        "title": "WeekSummaryView",
         "type": "object"
       },
       "Weekday": {
@@ -6182,6 +6730,65 @@
         "summary": "Update Calendar",
         "tags": [
           "training calendar"
+        ]
+      }
+    },
+    "/api/v1/weeks/{start_date}": {
+      "get": {
+        "description": "Monday to Sunday in the account's time zone. Counts and sums, never averages.",
+        "operationId": "get_week_summary_api_v1_weeks__start_date__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "start_date",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Start Date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeekSummaryView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "BrowserSession": []
+          }
+        ],
+        "summary": "Get Week Summary",
+        "tags": [
+          "summaries"
         ]
       }
     },
