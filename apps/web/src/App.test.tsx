@@ -7,6 +7,7 @@ import { copy } from './strings'
 
 const session = { user: { id: 'demo-account' }, csrf_token: 'demo-csrf' }
 const challenge = { csrf_token: 'login-csrf' }
+const profile = { timezone: 'America/Argentina/Buenos_Aires', locale: 'es-AR', units: 'metric' }
 
 function renderAt(path: string) {
   render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
@@ -73,6 +74,7 @@ describe('router and session', () => {
   it.each([204, 401])('clears the authenticated UI after logout returns %i', async (status) => {
     const fetch = vi.spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce(Response.json(session))
+      .mockResolvedValueOnce(Response.json(profile))
       .mockResolvedValueOnce(new Response(null, { status }))
 
     renderAt('/mas/configuracion')
@@ -80,7 +82,7 @@ describe('router and session', () => {
 
     expect(await screen.findByRole('heading', { name: copy.session.signIn })).toBeDefined()
     expect(screen.queryByRole('navigation')).toBeNull()
-    const [url, request] = fetch.mock.calls[1]
+    const [url, request] = fetch.mock.calls[2]
     expect(url).toBe('/auth/logout')
     expect(request?.method).toBe('POST')
     expect(new Headers(request?.headers).get(CSRF_HEADER)).toBe(session.csrf_token)
@@ -89,6 +91,7 @@ describe('router and session', () => {
   it('keeps the authenticated UI available if logout fails', async () => {
     vi.spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce(Response.json(session))
+      .mockResolvedValueOnce(Response.json(profile))
       .mockResolvedValueOnce(new Response(null, { status: 503 }))
 
     renderAt('/mas/configuracion')

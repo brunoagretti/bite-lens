@@ -1,12 +1,14 @@
 import { createContext, useContext } from 'react'
+import type { SetupClient } from '@/api/client'
 import type { Session } from '@/api/session'
 
 export type SessionState =
   | { status: 'checking' | 'signed-out' | 'unavailable' }
-  | { status: 'signed-in'; session: Session }
+  | { status: 'signed-in'; session: Session; expired?: boolean }
 
 export const SessionContext = createContext<{
   state: SessionState
+  setup: SetupClient
   retry: () => void
   refreshAfterSignIn: () => Promise<void>
   signOut: () => Promise<void>

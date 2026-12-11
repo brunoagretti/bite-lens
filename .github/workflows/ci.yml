@@ -60,6 +60,10 @@ jobs:
           cache: pnpm
           cache-dependency-path: apps/web/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
+      - name: Check generated API types
+        run: |
+          pnpm generate:api
+          git diff --exit-code -- src/api/schema.generated.ts
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
