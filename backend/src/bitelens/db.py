@@ -23,9 +23,15 @@ class Base(DeclarativeBase):
 
 def create_db_engine(url: str) -> Engine:
     # A bounded connect timeout keeps readiness probes from hanging on an unreachable host.
-    return create_engine(url, pool_pre_ping=True, connect_args={"connect_timeout": 5})
+    return create_engine(
+        url, pool_pre_ping=True, hide_parameters=True, connect_args={"connect_timeout": 5}
+    )
 
 
 @lru_cache
+def engine_for_url(url: str) -> Engine:
+    return create_db_engine(url)
+
+
 def get_engine() -> Engine:
-    return create_db_engine(get_settings().database_url)
+    return engine_for_url(get_settings().database_url)

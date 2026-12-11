@@ -1,6 +1,6 @@
 """Shared fixtures. Database tests run against a throwaway database created per session."""
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from uuid import uuid4
 
@@ -8,12 +8,14 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, create_engine, make_url, text
+from sqlalchemy import Connection, Engine, create_engine, make_url, text
 from sqlalchemy.exc import OperationalError
+from sqlalchemy.orm import Session
 
 from bitelens.api.app import create_app
+from bitelens.api.dependencies import get_db
 from bitelens.db import create_db_engine, get_engine
-from bitelens.settings import get_settings
+from bitelens.settings import Settings, get_settings
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 
@@ -68,8 +70,50 @@ def client() -> Iterator[TestClient]:
 
 
 @pytest.fixture
-def db_client(migrated_engine: Engine) -> Iterator[TestClient]:
-    app = create_app()
-    app.dependency_overrides[get_engine] = lambda: migrated_engine
-    with TestClient(app) as test_client:
+def db_connection(migrated_engine: Engine) -> Iterator[Connection]:
+    with migrated_engine.connect() as connection:
+        transaction = connection.begin()
+        try:
+            yield connection
+        finally:
+            transaction.rollback()
+
+
+@pytest.fixture
+def db_session(db_connection: Connection) -> Iterator[Session]:
+    with Session(db_connection, join_transaction_mode="create_savepoint") as db:
+        yield db
+
+
+@pytest.fixture
+def make_db_client(
+    migrated_engine: Engine,
+    db_connection: Connection,
+) -> Callable[..., TestClient]:
+    def db_override() -> Iterator[Session]:
+        with Session(db_connection, join_transaction_mode="create_savepoint") as db:
+            yield db
+
+    def new_client(
+        *,
+        base_url: str = "https://bitelens.test",
+        environment: str = "test",
+    ) -> TestClient:
+        settings = Settings.model_validate(
+            {
+                "environment": environment,
+                "allowed_origins": [base_url],
+            }
+        )
+        app = create_app(settings)
+        app.dependency_overrides[get_engine] = lambda: migrated_engine
+        app.dependency_overrides[get_db] = db_override
+        return TestClient(app, base_url=base_url)
+
+    return new_client
+
+
+@pytest.fixture
+def db_client(make_db_client: Callable[..., TestClient]) -> Iterator[TestClient]:
+    with make_db_client() as test_client:
         yield test_client
