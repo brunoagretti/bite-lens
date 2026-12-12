@@ -1,11 +1,38 @@
+import os
+import subprocess
+import sys
+
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import Connection
+from sqlalchemy import Connection, Engine
 
 from bitelens.seed import DEMO_HANDLE, seed_demo
 from tests.setup_api import API, sign_in
 
 pytestmark = pytest.mark.db
+
+
+def test_seed_loads_models_in_a_standalone_process(migrated_engine: Engine) -> None:
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "from bitelens.db import get_engine\n"
+            "from bitelens.seed import seed_demo\n"
+            "with get_engine().connect() as connection:\n"
+            "    connection.begin()\n"
+            "    assert seed_demo(connection)\n",
+        ],
+        env={
+            **os.environ,
+            "BITELENS_DATABASE_URL": migrated_engine.url.render_as_string(hide_password=False),
+        },
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
 
 
 def test_seed_loads_fixture_once(db_connection: Connection, db_client: TestClient) -> None:

@@ -8,6 +8,8 @@ from pydantic import TypeAdapter
 from sqlalchemy import Connection, select
 from sqlalchemy.orm import Session
 
+# Embedding jobs reference meal revisions, even when the seed only creates equivalences.
+import bitelens.meals.models  # noqa: F401
 from bitelens.accounts.models import User
 from bitelens.accounts.service import account_view, ensure_dev_user
 from bitelens.db import get_engine
