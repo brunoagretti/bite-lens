@@ -6,7 +6,7 @@ Bite Lens compares meals with the targets in a plan you load. Plans use blocks f
 
 **Status**
 
-The local proof of concept runs with Docker Compose and development sign-in. Manual validation on a physical phone and in an MCP chat client is pending. Remote MCP with OAuth, cloud deployment, photo logging and real-model evaluation remain on the [roadmap](docs/06-roadmap.md). See the [implementation log](docs/implementation-log.md#remaining-work) for the remaining work by milestone.
+The local proof of concept runs with Docker Compose and development sign-in. A meal confirmed from Codex CLI over local MCP appeared in the PWA during a [manual check](docs/implementation-log.md#manual-mcp-verification). Validation on a physical phone is pending. Remote MCP with OAuth, cloud deployment, photo logging and real-model evaluation remain on the [roadmap](docs/06-roadmap.md). See the [implementation log](docs/implementation-log.md#remaining-work) for the remaining work by milestone.
 
 Coding agents implement this personal portfolio project under the author's direction ([D25](docs/07-decisions.md#decision-log)).
 

@@ -109,6 +109,6 @@ Code: `backend/src/bitelens/mcp/`, `backend/src/bitelens/audit/`, `accounts.serv
 
 - `get_week_summary`, `suggest_next_meal` and a `weekly_review` prompt over the week tool (step 08).
 - Streamable HTTP, OAuth, scopes, the account allowlist and rate limits (M3), and a check of elicitation and the 2026-07-28 input flow in the target clients.
-- A manual session with the MCP Inspector and an end-to-end run from Claude Code, Codex or Claude Desktop. The autonomous run used only the SDK's stdio client.
+- A manual session with MCP Inspector and a chat flow with a blocking question. The [Codex CLI check](../implementation-log.md#manual-mcp-verification) verified confirmation and display in the PWA for a draft with explicit block counts.
 - Coded errors for arguments that fail the SDK's schema validation, which would need SDK middleware.
 - Auditing resource reads, audit retention, and concurrency tests with separate connections.
